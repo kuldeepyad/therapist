@@ -1,0 +1,114 @@
+{
+  "project_info": {
+    "project_number": "3385996101",
+    "project_id": "client-connect-d3761",
+    "storage_bucket": "client-connect-d3761.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3385996101:android:1e140ee48a44c5718cc42c",
+        "android_client_info": {
+          "package_name": "com.sageturtle.client"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "3385996101-5ooleogji6a0n6i4663mskeat44cn8pl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sageturtle.client",
+            "certificate_hash": "552179342c7386dcf5806ce50219c9d03ff82ab4"
+          }
+        },
+        {
+          "client_id": "3385996101-cpfa0i3nmc8sgktra8sc4c0fljkgdpc8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sageturtle.client",
+            "certificate_hash": "c9028df7f54e4dd2eae486cedafeb6cea0891eaa"
+          }
+        },
+        {
+          "client_id": "3385996101-naaua7541s0thqaacpv25mkkv6hb203c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sageturtle.client",
+            "certificate_hash": "58360a30bbd8aea4fabc01aa820d94b5b7a59767"
+          }
+        },
+        {
+          "client_id": "3385996101-n97ahdpvf0avoj1lndbthkmaemcfnb08.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvnxPbaLVPkiRQhGmU0hskAemN37eIOuo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "3385996101-n97ahdpvf0avoj1lndbthkmaemcfnb08.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "3385996101-3804c228lkpjkpiip26mu3r2lrpb1ehg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sageturtle.client"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3385996101:android:16f26f7f960256358cc42c",
+        "android_client_info": {
+          "package_name": "com.sageturtle.therapist"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "3385996101-lo72onm2mn4tfam1gjupbturqcb9ia3l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sageturtle.therapist",
+            "certificate_hash": "e0e07a7e1c5085c7470c7038667c25cc9d4e636a"
+          }
+        },
+        {
+          "client_id": "3385996101-n97ahdpvf0avoj1lndbthkmaemcfnb08.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvnxPbaLVPkiRQhGmU0hskAemN37eIOuo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "3385996101-n97ahdpvf0avoj1lndbthkmaemcfnb08.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "3385996101-3804c228lkpjkpiip26mu3r2lrpb1ehg.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sageturtle.client"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
