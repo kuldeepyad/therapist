@@ -66,6 +66,7 @@ abstract class ApiConstants {
   ///Insights
   static const getAllAppointmentDataPerMonth = '$_baseUrl/getAllAppointmentDataPerMonth';
   static const getAllLiveChatDataPerMonth = '$_baseUrl/getAllLiveChatDataPerMonth';
+  static const getTransactionHistoryForTherapist = '$_baseUrl/getTransactionHistoryForTherapist';
 
   /// Live Chat
   static const startChat = '$_baseUrl/startChat';

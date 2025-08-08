@@ -37,6 +37,7 @@ import 'features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
 import 'features/chats/presentation/bloc/toggle_live_status/toggle_live_status_bloc.dart';
 import 'features/home/presentation/manager/book_appointment/book_appointment_bloc.dart';
 import 'features/home/presentation/manager/slots/slots_bloc.dart';
+import 'features/insights/presentation/manager/transaction_history/transaction_history_bloc.dart';
 import 'features/master/presentation/manager/concern/concern_bloc.dart';
 import 'features/master/presentation/manager/expertise/expertise_bloc.dart';
 import 'features/master/presentation/manager/speciality/speciality_bloc.dart';
@@ -170,6 +171,9 @@ class MyApp extends StatelessWidget {
                     BlocProvider<LiveChatGraphBloc>(
                       create: (context) => sl<LiveChatGraphBloc>(),
                     ),
+                    BlocProvider<TransactionHistoryBloc>(
+                      create: (context) => sl<TransactionHistoryBloc>(),
+                    ),
                     BlocProvider<ToggleLiveStatusBloc>(
                       create: (context) => sl<ToggleLiveStatusBloc>(),
                     ),
@@ -235,6 +239,19 @@ class MyApp extends StatelessWidget {
                       Locale('hi', ''),
                     ],
                     routerConfig: router,
+                    builder: (context, widget) {
+
+
+                      // 2. Apply the clamped text scale factor
+                      return SafeArea(
+                        top: true,    // Apply safe area to the top
+                        bottom: true,
+                        right: false,
+                        left: false,// Apply safe area to the bottom
+                        child: widget!,
+                      );
+                    },
+
                   ),
                 );
               },
