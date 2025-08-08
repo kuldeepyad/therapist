@@ -1,11 +1,14 @@
-class UserTypeEntity {
+import 'package:equatable/equatable.dart';
+
+class UserTypeEntity extends Equatable {
   final String id;
-  final String name;
-  final bool isActive;
+  final String ageGroup;
 
   const UserTypeEntity({
     required this.id,
-    required this.name,
-    required this.isActive,
+    required this.ageGroup,
   });
+
+  @override
+  List<Object> get props => [id, ageGroup];
 }

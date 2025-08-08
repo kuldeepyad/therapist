@@ -51,9 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void onLogin() {
     final mobile = mobileController.text.trim();
-
-    BlocProvider.of<SignInBloc>(context)
-        .add(MobileSignInEvent(countryCode: countryCode, mobile: mobile));
+    context.read<SignInBloc>().add(MobileSignInEvent(mobile: mobile));
   }
 
   @override

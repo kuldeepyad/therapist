@@ -6,15 +6,13 @@ sealed class VerifyOtpEvent extends Equatable {
 }
 
 class MobileVerifyOtpEvent extends VerifyOtpEvent {
-  final String countryCode;
   final String mobile;
   final String otp;
 
-  MobileVerifyOtpEvent(
-      {required this.countryCode, required this.mobile, required this.otp});
+  MobileVerifyOtpEvent({required this.mobile, required this.otp});
 
   @override
-  List<Object?> get props => [mobile, countryCode, otp];
+  List<Object?> get props => [mobile, otp];
 }
 
 class EmailVerifyOtpEvent extends VerifyOtpEvent {

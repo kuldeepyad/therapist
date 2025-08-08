@@ -7,14 +7,9 @@ abstract class AuthRepository {
   Future<Either<Failure, String>> refreshToken(String refreshToken);
 
   Future<Either<Failure, String>> mobileSignIn(
-      String mobile, String countryCode);
+      String mobile);
 
   Future<Either<Failure, String>> emailSignIn(String email);
-
-  Future<Either<Failure, void>> sendMobileOTP(
-      String mobile, String countryCode);
-
-  Future<Either<Failure, void>> sendEmailOTP(String email);
 
   Future<Either<Failure, TherapistEntity>> verifyMobileOTP(
       String mobile, String otp);

@@ -1,35 +1,22 @@
 import 'package:therapist/features/master/domain/entities/user_type_entity.dart';
 
 class UserTypeModel extends UserTypeEntity {
-  UserTypeModel({
+  const UserTypeModel({
     required super.id,
-    required super.name,
-    required super.isActive,
-
+    required super.ageGroup,
   });
 
   factory UserTypeModel.fromJson(Map<String, dynamic> json) {
     return UserTypeModel(
-      id: json['_id'] ?? "",
-      name: json['name'] ?? "",
-      isActive: json['isActive'] ?? false,
-    );
-  }
-
-  factory UserTypeModel.fromEntity(UserTypeEntity entity) {
-    return UserTypeModel(
-      id: entity.id,
-      name: entity.name,
-      isActive: entity.isActive,
+      id: json['_id'] as String? ?? '',
+      ageGroup: json['agegroup'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
-      'name': name,
-      'isActive': isActive,
+      'agegroup': ageGroup,
     };
   }
-
 }

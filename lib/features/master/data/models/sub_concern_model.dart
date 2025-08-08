@@ -6,7 +6,7 @@ class SubConcernModel extends SubConcernEntity {
   factory SubConcernModel.fromJson(Map<String, dynamic> json) {
     return SubConcernModel(
       id: json['_id'] ?? "",
-      subConcern: json['subConcern'] ?? "",
+      subConcern: json['name'] ?? "",
     );
   }
 
@@ -20,7 +20,7 @@ class SubConcernModel extends SubConcernEntity {
   Map<String, dynamic> toJson() {
     return {
       '_id': id,
-      'subConcern': subConcern,
+      'name': subConcern,
     };
   }
 }

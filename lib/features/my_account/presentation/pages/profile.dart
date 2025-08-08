@@ -122,11 +122,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           } else if (state is AccountSuccess) {
             final therapist = state.therapist;
 
-            bioController.text = therapist.profileDetails!.biography;
-            addressController.text = therapist.profileDetails!.address;
+            bioController.text = therapist.profileDetails.biography;
+            addressController.text = therapist.profileDetails.address;
             emailController.text = therapist.email;
-            phoneController.text = therapist.phone;
-            experienceController.text = calculateExperience(therapist.profileDetails!.experience);
+            phoneController.text = therapist.phoneNumber;
+            experienceController.text = calculateExperience(therapist.profileDetails.experience);
 
 
             selectedExpertiseIds.clear();
@@ -289,7 +289,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                             width: 10.w,
                                                           ),
                                                           Text(
-                                                            therapist.phone,
+                                                            therapist.phoneNumber,
                                                             style: AppTextStyles
                                                                 .nunito12w400
                                                                 .black10,

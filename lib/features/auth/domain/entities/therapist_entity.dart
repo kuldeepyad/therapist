@@ -1,58 +1,45 @@
+import 'package:equatable/equatable.dart';
 import 'package:therapist/features/master/domain/entities/concern_entity.dart';
+import 'package:therapist/features/master/domain/entities/expertise_entity.dart';
 import 'package:therapist/features/master/domain/entities/speciality_entity.dart';
 
-import '../../../master/domain/entities/expertise_entity.dart';
+// --- Enums for Type Safety ---
 
-class TherapistEntity {
-  final String id;
-  final String name;
-  final String email;
-  final String phone;
-  final String role;
-  final bool isActive;
-  final ProfileDetailsEntity? profileDetails;
-  final String educationalQualification;
-  // final List<String> educationalQualification;
-  final List<ConcernEntity>? concerns;
-  final List<ExpertiseEntity>? expertise;
-  final List<SpecialityEntity>? specialization;
-  final String organization;
-  final BankDetailsEntity? bankDetails;
-  final PricingEntity? sessionPricing;
-  final int otp;
-  final String refreshToken;
-  final String token;
-  final String profileImage;
-  final bool liveStatus;
+enum TherapistStatus {
+  available,
+  away,
+  offline,
+  unknown;
 
-
-
-  const TherapistEntity({
-    required this.id,
-    required this.name,
-    required this.email,
-    required this.phone,
-    required this.role,
-    required this.isActive,
-    this.profileDetails,
-    required this.educationalQualification,
-    this.concerns,
-    this.expertise,
-    this.specialization,
-    required this.organization,
-    this.bankDetails,
-    this.sessionPricing,
-    required this.otp,
-    required this.refreshToken,
-    required this.token,
-    required this.profileImage,
-    required this.liveStatus,
-  });
+  static TherapistStatus fromString(String? value) {
+    switch (value?.toLowerCase()) {
+      case 'available':
+        return available;
+      case 'away':
+        return away;
+      case 'offline':
+        return offline;
+      default:
+        return unknown;
+    }
+  }
 }
 
-class ProfileDetailsEntity {
+// --- Sub-Entities ---
+
+// NEW: Entity for the 'action' object
+class ActionEntity extends Equatable {
+  final bool isLiveChat;
+
+  const ActionEntity({required this.isLiveChat});
+
+  @override
+  List<Object> get props => [isLiveChat];
+}
+
+class ProfileDetailsEntity extends Equatable {
   final String gender;
-  final String dob;
+  final DateTime dob;
   final String designation;
   final DateTime experience;
   final List<String> languages;
@@ -61,7 +48,6 @@ class ProfileDetailsEntity {
   final String state;
   final String biography;
   final String googleMeetLink;
-
 
   const ProfileDetailsEntity({
     required this.gender,
@@ -74,11 +60,13 @@ class ProfileDetailsEntity {
     required this.state,
     required this.biography,
     required this.googleMeetLink,
-
   });
+
+  @override
+  List<Object?> get props => [gender, dob, designation, experience, languages, address, city, state, biography, googleMeetLink];
 }
 
-class BankDetailsEntity {
+class BankDetailsEntity extends Equatable {
   final String accountHolderName;
   final String accountNumber;
   final String bankName;
@@ -92,21 +80,143 @@ class BankDetailsEntity {
     required this.branchAddress,
     required this.ifscCode,
   });
+
+  @override
+  List<Object> get props => [accountHolderName, accountNumber, bankName, branchAddress, ifscCode];
 }
 
-class PricingEntity {
-  final Map<String, int> inPerson;
-  final Map<String, int> audio;
-  final Map<String, int> video;
-  final Map<String, int> chat;
-  final Map<String, int> preConsultation;
+class SessionTypePricingEntity extends Equatable {
+  final double priceFor30Min;
+  final double priceFor50Min;
+  final double priceFor60Min;
 
-
-  const PricingEntity({
-    required this.inPerson,
-    required this.audio,
-    required this.video,
-    required this.chat,
-    required this.preConsultation,
+  const SessionTypePricingEntity({
+    required this.priceFor30Min,
+    required this.priceFor50Min,
+    required this.priceFor60Min,
   });
+
+  @override
+  List<Object> get props => [priceFor30Min, priceFor50Min, priceFor60Min];
+}
+
+class ChatPricingEntity extends Equatable {
+  final double perMin;
+
+  const ChatPricingEntity({required this.perMin});
+
+  @override
+  List<Object> get props => [perMin];
+}
+
+class SessionPricingEntity extends Equatable {
+  final SessionTypePricingEntity inPerson;
+  final SessionTypePricingEntity online;
+  final ChatPricingEntity chat;
+
+  const SessionPricingEntity({
+    required this.inPerson,
+    required this.online,
+    required this.chat,
+  });
+
+  @override
+  List<Object> get props => [inPerson, online, chat];
+}
+
+class SessionTakenEntity extends Equatable {
+  final int session;
+  final int total;
+  final int affordable;
+  final int preconsultation;
+
+  const SessionTakenEntity({
+    required this.session,
+    required this.total,
+    required this.affordable,
+    required this.preconsultation,
+  });
+
+  @override
+  List<Object> get props => [session, total, affordable, preconsultation];
+}
+
+// --- Main Therapist Entity ---
+class TherapistEntity extends Equatable {
+  final String id;
+  final String therapistNo;
+  final String name;
+  final String email;
+  final String phoneNumber;
+  final bool isActive;
+  final String profileImage;
+  final List<String> accessType;
+  final String educationalQualification;
+  final String organization;
+  final bool online;
+  final TherapistStatus status;
+  final double totalEarning;
+  final String token;
+  final String refreshToken;
+
+  // Nested Details
+  final ProfileDetailsEntity profileDetails;
+  final BankDetailsEntity bankDetails;
+  final SessionPricingEntity sessionPricing;
+  final SessionTakenEntity sessionTaken;
+  final List<ConcernEntity> concerns;
+  final List<ExpertiseEntity> expertise;
+  final List<SpecialityEntity> specialization;
+
+  // NEWLY ADDED FIELDS
+  final ActionEntity action;
+  final double commission;
+  final double paymentGatewayFee;
+  final double totalDue;
+  final double totalPaid;
+
+  const TherapistEntity({
+    required this.id,
+    required this.therapistNo,
+    required this.name,
+    required this.email,
+    required this.phoneNumber,
+    required this.isActive,
+    required this.profileImage,
+    required this.accessType,
+    required this.educationalQualification,
+    required this.organization,
+    required this.online,
+    required this.status,
+    required this.totalEarning,
+    required this.token,
+    required this.refreshToken,
+    required this.profileDetails,
+    required this.bankDetails,
+    required this.sessionPricing,
+    required this.sessionTaken,
+    required this.concerns,
+    required this.expertise,
+    required this.specialization,
+    // NEWLY ADDED FIELDS
+    required this.action,
+    required this.commission,
+    required this.paymentGatewayFee,
+    required this.totalDue,
+    required this.totalPaid,
+  });
+
+  @override
+  List<Object> get props => [
+    id,
+    name,
+    email,
+    profileDetails,
+    bankDetails,
+    // NEWLY ADDED PROPS
+    action,
+    commission,
+    totalDue,
+    totalPaid,
+  ];
 }

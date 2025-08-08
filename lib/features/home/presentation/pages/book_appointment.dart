@@ -186,7 +186,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen>
   }
 
   void fetchSlots() {
-    context.read<SlotsBloc>().add(GetSessionSlotsEvent(
+    context.read<BookingSlotsBloc>().add(GetSessionSlotsEvent(
         token: token!, therapistId: therapistId!, date: _selectedDate));
   }
 
@@ -487,7 +487,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen>
 
                     /// Tab View
                     Expanded(
-                      child: BlocConsumer<SlotsBloc, SlotsState>(
+                      child: BlocConsumer<BookingSlotsBloc, SlotsState>(
                         listener: (context, state) {
                           if (state is SlotsSuccess) {
                             final List<SlotEntity> allSlots =

@@ -2,46 +2,42 @@ abstract class ApiConstants {
   const ApiConstants();
 
   ///DEVELOPMENT
-  // static const _baseUrl = 'https://therapist-backend-wi5g.onrender.com/api';
+  static const _baseUrl = 'https://sagetherapistbackend.onrender.com';
 
   ///PRODUCTION
-  static const _baseUrl = 'https://therapist.sageturtle.in/api';
+  // static const _baseUrl = 'https://therapist.sageturtle.in/api';
 
 
   ///Auth
   static const refreshToken = '$_baseUrl/auth/refreshToken';
+  static const therapistLogin = '$_baseUrl/api/auth/therapistlogin';
+  static const therapistValidate = '$_baseUrl/api/auth/therapitvalidate';
 
-  static const userAuthForMobile = '$_baseUrl/auth/userAuthForMobile';
-  static const sendOtpWithEmail = '$_baseUrl/auth/sendOtpWithEmail';
-  static const sendOtpWithSms = '$_baseUrl/auth/sendOtpWithSms';
-  static const validateOTP = '$_baseUrl/auth/validateOTP';
+
 
   ///Master
   static const getAllUserTypes = '$_baseUrl/getAllUserTypes';
-  static const getConcernByRole = '$_baseUrl/getConcernByRole';
-  static const getAllExpertise = '$_baseUrl/getAllExpertise';
-  static const getAllSpecialization = '$_baseUrl/getAllSpecialization';
-  static const getStateList = '$_baseUrl/getStateList';
+  static const getConcerns = '$_baseUrl//api/apihandler/concern';
+  static const getExpertise = '$_baseUrl/api/apihandler/expertise';
+  static const getSpecialization = '$_baseUrl/api/apihandler/specialization';
+  static const getAllStates = '$_baseUrl/api/apihandler/india/state';
 
   ///Profile
-  static const updateTherapistDetail = '$_baseUrl/updateTherapistDetail';
-  static const getTherapistDetail = '$_baseUrl/therapistDetail';
+  static const editTherapistProfile = '$_baseUrl//api/therapist/editprofile';
+  static const getTherapistDetail = '$_baseUrl/api/therapist/therapistdetails';
+  static const getALLTherapist = '$_baseUrl/api/therapist/alltherapists';
 
   /// Consultation Pricing
   static const getSessionPricing = '$_baseUrl/getSessionPricing';
 
   /// SessionSlots
-  static const getSessionSlots = '$_baseUrl/getTherapistSessionSlots';
-  static const getInPersonSlotsByTherapist = '$_baseUrl/getInPersonSlotsByTherapist';
-  static const getPreConsultationSlotsByTherapist = '$_baseUrl/getPreconsultationSlotsByTherapist';
+  static const getSlots = '$_baseUrl/api/slot/week';
+  static const createSlots = '$_baseUrl/api/slot/create';
+  static const deleteSlots = '$_baseUrl/api/slot/delete';
 
-  static const generateSessionSlots = '$_baseUrl/generateTherapistSlots';
-  static const generateTherapistInPersonSlots = '$_baseUrl/generateTherapistInPersonSlots';
-  static const generateTherapistPreConsultationSlots = '$_baseUrl/generateTherapistPreconsultationSlots';
 
-  static const deleteSessionSlots = '$_baseUrl/deleteTherapistSlot';
-  static const deleteInPersonSessionSlots = '$_baseUrl/deleteTherapistInPersonSlot';
-  static const deletePreConsultationSessionSlots = '$_baseUrl/deleteTherapistPreconsultationSlots';
+
+
 
   ///Appointments
   static const getTherapistAppointmentsByStatus = '$_baseUrl/getTherapistAppointmentsByStatus';

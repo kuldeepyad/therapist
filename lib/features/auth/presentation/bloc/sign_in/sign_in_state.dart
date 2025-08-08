@@ -12,12 +12,12 @@ class SignInInitial extends SignInState {}
 class SignInLoading extends SignInState {}
 
 class SignInSuccess extends SignInState {
-  final String userId;
+  final String message;
 
-  const SignInSuccess({required this.userId});
+  const SignInSuccess({required this.message});
 
   @override
-  List<Object> get props => [userId];
+  List<Object> get props => [message];
 }
 
 class SignInError extends SignInState {

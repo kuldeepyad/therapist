@@ -20,14 +20,13 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     on<MobileSignInEvent>((event, emit) async {
       emit(SignInLoading());
 
-      final failureOrBasics = await mobileSignInUsecase(MobileSignInParams(
-          countryCode: event.countryCode, mobile: event.mobile));
+      final failureOrBasics = await mobileSignInUsecase(event.mobile);
 
       failureOrBasics.fold(
         (failure) => emit(SignInError(
             message: mapFailureToMessage(failure),
             statusCode: failure.statusCode)),
-        (userId) => emit(SignInSuccess(userId: userId)),
+        (message) => emit(SignInSuccess(message: message)),
       );
     });
     on<EmailSignInEvent>((event, emit) async {
@@ -39,7 +38,7 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
         (failure) => emit(SignInError(
             message: mapFailureToMessage(failure),
             statusCode: failure.statusCode)),
-        (userId) => emit(SignInSuccess(userId: userId)),
+        (message) => emit(SignInSuccess(message: message)),
       );
     });
   }

@@ -12,7 +12,7 @@ class SessionSlotModel extends SessionSlotsEntity {
       day: json['day'] as int,
       slots: json['slots'] != null && (json['slots'] as List).isNotEmpty
           ? (json['slots'] as List)
-          .map((e) => SlotModel.fromJson(e as Map<String, dynamic>))
+          .map((e) => SlotsModel.fromJson(e as Map<String, dynamic>))
           .toList()
           : null,
     );
@@ -29,32 +29,32 @@ class SessionSlotModel extends SessionSlotsEntity {
     return {
       'day': day,
       'slots': slots?.map((slot) {
-        if (slot is SlotModel) {
+        if (slot is SlotsModel) {
           return slot.toJson();
         } else {
-          return SlotModel.fromEntity(slot).toJson();
+          return SlotsModel.fromEntity(slot).toJson();
         }
       }).toList(),
     };
   }
 }
 
-class SlotModel extends SlotEntity {
-  SlotModel(
+class SlotsModel extends SlotsEntity {
+  SlotsModel(
       {required super.scheduleFrom,
         required super.scheduleTo,
         required super.bookedStatus});
 
-  factory SlotModel.fromJson(Map<String, dynamic> json) {
-    return SlotModel(
+  factory SlotsModel.fromJson(Map<String, dynamic> json) {
+    return SlotsModel(
       scheduleFrom: json['m_schd_from'] ?? "",
       scheduleTo: json['m_schd_to'] ?? "",
       bookedStatus: json['m_booked_status'] ?? 0,
     );
   }
 
-  factory SlotModel.fromEntity(SlotEntity entity) {
-    return SlotModel(
+  factory SlotsModel.fromEntity(SlotsEntity entity) {
+    return SlotsModel(
       scheduleFrom: entity.scheduleFrom,
       scheduleTo: entity.scheduleTo,
       bookedStatus: entity.bookedStatus,

@@ -1,19 +1,39 @@
-import 'package:therapist/features/master/domain/entities/sub_concern_entity.dart';
+import 'package:equatable/equatable.dart';
+import 'package:therapist/features/master/domain/entities/user_type_entity.dart';
 
-class ConcernEntity {
+class ConcernEntity extends Equatable {
   final String id;
-  final String userType;
-  final String concern;
+  final UserTypeEntity userType;
+  final String name;
   final String concernImage;
   final String concernWaterMark;
-  final List<SubConcernEntity>? subConcerns;
+  final String description;
+  final bool isActive;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
 
   const ConcernEntity({
     required this.id,
     required this.userType,
-    required this.concern,
+    required this.name,
     required this.concernImage,
     required this.concernWaterMark,
-    this.subConcerns,
+    required this.description,
+    required this.isActive,
+    this.createdAt,
+    this.updatedAt,
   });
+
+  @override
+  List<Object?> get props => [
+    id,
+    userType,
+    name,
+    concernImage,
+    concernWaterMark,
+    description,
+    isActive,
+    createdAt,
+    updatedAt,
+  ];
 }

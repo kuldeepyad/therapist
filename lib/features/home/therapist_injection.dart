@@ -42,7 +42,7 @@ void initTherapist() {
 
   /// Therapist  Bloc Injection
 
-  sl.registerFactory(() => SlotsBloc(
+  sl.registerFactory(() => BookingSlotsBloc(
       getSessionSlotsUsecase: sl(), getPreconsultationSlotsUsecase: sl()));
 
   sl.registerFactory(() => BookAppointmentBloc(bookAppointmentUsecase: sl()));

@@ -10,11 +10,11 @@ import '../../../domain/use_cases/get_session_slots_usecase.dart';
 part 'slots_event.dart';
 part 'slots_state.dart';
 
-class SlotsBloc extends Bloc<SlotsEvent, SlotsState> {
+class BookingSlotsBloc extends Bloc<SlotsEvent, SlotsState> {
   final GetSessionSlotsUsecase getSessionSlotsUsecase;
   final GetPreconsultationSlotsUsecase getPreconsultationSlotsUsecase;
 
-  SlotsBloc(
+  BookingSlotsBloc(
       {required this.getSessionSlotsUsecase,
       required this.getPreconsultationSlotsUsecase})
       : super(SlotsInitial()) {

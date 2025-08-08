@@ -75,7 +75,7 @@ class _MyAccountScreenState extends State<MyAccountScreen> {
 
               InkWell(
                 onTap: () {
-                  context.push(CalendarScreen.path);
+                  context.push(CalendarScreenProvider.path);
                 },
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: 16.h),

@@ -6,13 +6,12 @@ sealed class SignInEvent extends Equatable {
 }
 
 class MobileSignInEvent extends SignInEvent {
-  final String countryCode;
   final String mobile;
 
-  MobileSignInEvent({required this.countryCode, required this.mobile});
+  MobileSignInEvent({ required this.mobile});
 
   @override
-  List<Object?> get props => [mobile, countryCode];
+  List<Object?> get props => [mobile];
 }
 
 class EmailSignInEvent extends SignInEvent {

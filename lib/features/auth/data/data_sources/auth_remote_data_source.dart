@@ -10,20 +10,13 @@ import '../../../../core/constants/api_constants.dart';
 abstract class AuthRemoteDataSource {
   Future<String> refreshToken(String refreshToken);
 
-  Future<String> mobileSignIn(String mobile, String countryCode);
+  Future<String> therapistLoginMobile(String mobile);
 
-  Future<String> emailSignIn(String email);
-
-  Future<void> sendMobileOTP(String mobile, String countryCode);
-
-  Future<void> sendEmailOTP(String email);
+  Future<String> therapistLoginEmail(String email);
 
   Future<TherapistModel> verifyMobileOTP(String mobile, String otp);
 
   Future<TherapistModel> verifyEmailOTP(String email, String otp);
-
-
-
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -88,38 +81,27 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> mobileSignIn(String mobile, String countryCode) async {
+  Future<String> therapistLoginMobile(String mobile) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.userAuthForMobile),
+        Uri.parse(ApiConstants.therapistLogin),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'phone_number': mobile,
-          'countryCode': countryCode,
-          'role': 'therapist',
         }),
       );
 
-      log('POST ${ApiConstants.userAuthForMobile}');
+      log('POST ${ApiConstants.therapistLogin}');
       log('Request Headers: ${{'Content-Type': 'application/json'}}');
       log('Request Body: ${{
         'phone_number': mobile,
-        'countryCode': countryCode,
-        'role': 'therapist',
       }}');
       log('Response Status: ${response.statusCode}');
       log('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('user')) {
-          return responseBody['user']['_id'];
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Login failed',
-            statusCode: response.statusCode,
-          );
-        }
+        return responseBody['message'];
       } else {
         throw ServerException(
           message: 'Login failed',
@@ -143,126 +125,28 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<String> emailSignIn(String email) async {
+  Future<String> therapistLoginEmail(String email) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.userAuthForMobile),
+        Uri.parse(ApiConstants.therapistLogin),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'email': email,
-          'role': 'therapist',
         }),
       );
 
-      log('POST ${ApiConstants.userAuthForMobile}');
+      log('POST ${ApiConstants.therapistLogin}');
       log('Request Headers: ${{'Content-Type': 'application/json'}}');
       log('Request Body: ${{
         'email': email,
-        'role': 'therapist',
       }}');
       log('Response Status: ${response.statusCode}');
       log('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('user')) {
-          return responseBody['user']['_id'];
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Login failed',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Login failed',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } on ServerException catch (e) {
-      throw ServerException(
-        message: e.message,
-        statusCode: e.statusCode,
-      );
-    } catch (e) {
-      log('Unexpected error: $e');
-      throw ServerException(
-        message: 'Unexpected error occurred: ${e.toString()}',
-        statusCode: 500,
-      );
-    }
-  }
+          return responseBody['message'];
 
-  @override
-  Future<void> sendMobileOTP(String mobile, String countryCode) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.sendOtpWithSms),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'phoneNumber': mobile,
-          'countryCode': countryCode,
-          'role': 'therapist',
-        }),
-      );
-
-      log('POST ${ApiConstants.sendOtpWithSms}');
-      log('Request Headers: ${{'Content-Type': 'application/json'}}');
-      log('Request Body: ${{
-        'phoneNumber': mobile,
-        'countryCode': countryCode,
-        'role': 'therapist',
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-      } else {
-        throw ServerException(
-          message: 'Login failed',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } on ServerException catch (e) {
-      throw ServerException(
-        message: e.message,
-        statusCode: e.statusCode,
-      );
-    } catch (e) {
-      log('Unexpected error: $e');
-      throw ServerException(
-        message: 'Unexpected error occurred: ${e.toString()}',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> sendEmailOTP(String email) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.sendOtpWithEmail),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'email': email,
-          'role': 'therapist',
-        }),
-      );
-
-      log('POST ${ApiConstants.sendOtpWithEmail}');
-      log('Request Headers: ${{'Content-Type': 'application/json'}}');
-      log('Request Body: ${{
-        'email': email,
-        'role': 'therapist',
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
       } else {
         throw ServerException(
           message: 'Login failed',
@@ -289,18 +173,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<TherapistModel> verifyMobileOTP(String mobile, String otp) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.validateOTP),
+        Uri.parse(ApiConstants.therapistValidate),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(
-            {'phoneNumber': mobile, 'otp': otp, "role": "therapist"}),
+        body: jsonEncode({
+          'phone_number': mobile,
+          'otp': int.parse(otp),
+        }),
       );
 
-      log('POST ${ApiConstants.validateOTP}');
+      log('POST ${ApiConstants.therapistValidate}');
       log('Request Headers: ${{'Content-Type': 'application/json'}}');
       log('Request Body: ${{
-        'phoneNumber': mobile,
-        'otp': otp,
-        "role": "therapist"
+        'phone_number': mobile,
+        'otp': int.parse(otp),
       }}');
       log('Response Status: ${response.statusCode}');
       log('Response Body: ${response.body}');
@@ -341,18 +226,19 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<TherapistModel> verifyEmailOTP(String email, String otp) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.validateOTP),
+        Uri.parse(ApiConstants.therapistValidate),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(
-            {'email': email, 'otp': int.parse(otp), "role": "therapist"}),
+        body: jsonEncode({
+          'email': email,
+          'otp': int.parse(otp),
+        }),
       );
 
-      log('POST ${ApiConstants.validateOTP}');
+      log('POST ${ApiConstants.therapistValidate}');
       log('Request Headers: ${{'Content-Type': 'application/json'}}');
       log('Request Body: ${{
         'email': email,
         'otp': int.parse(otp),
-        "role": "therapist"
       }}');
       log('Response Status: ${response.statusCode}');
       log('Response Body: ${response.body}');
@@ -388,8 +274,4 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
     }
   }
-
-
-
-
 }

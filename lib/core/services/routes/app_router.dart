@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:therapist/features/chats/domain/entities/chats_entity.dart';
 import 'package:therapist/features/home/presentation/pages/book_appointment.dart';
@@ -10,6 +10,9 @@ import 'package:therapist/features/my_account/presentation/pages/profile.dart';
 import 'package:therapist/features/navigation/presentation/pages/nav_view.dart';
 import 'package:therapist/features/sessions/presentation/pages/session.dart';
 
+import '../../../features/auth/auth_injection.dart';
+import '../../../features/auth/presentation/bloc/sign_in/sign_in_bloc.dart';
+import '../../../features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
 import '../../../features/auth/presentation/pages/email_login_screen.dart';
 import '../../../features/auth/presentation/pages/login_screen.dart';
 import '../../../features/auth/presentation/pages/otp_verification_screen.dart';
@@ -26,7 +29,6 @@ import '../../../features/my_account/presentation/pages/consultation_pricing_pag
 import '../../../features/my_account/presentation/pages/edit_experience.dart';
 import '../../../features/my_account/presentation/pages/my_account.dart';
 import '../../../features/sessions/presentation/pages/session_client_detail.dart';
-
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -52,37 +54,66 @@ final GoRouter router = GoRouter(
   initialLocation: '/',
   navigatorKey: rootNavigatorKey,
   routes: [
-   GoRoute(
+    GoRoute(
       path: '/',
       pageBuilder: (context, state) =>
-          buildTransitionPage(const SplashScreen(), slideInFromRight),
+      // The SplashScreenProvider from your previous request handles its own BLoCs.
+      buildTransitionPage(const SplashScreenProvider(), slideInFromRight),
     ),
     GoRoute(
       path: WelcomeScreen.path,
       pageBuilder: (context, state) =>
           buildTransitionPage(const WelcomeScreen(), slideInFromRight),
     ),
-     GoRoute(
+    GoRoute(
       path: LoginScreen.path,
-      pageBuilder: (context, state) =>
-          buildTransitionPage(const LoginScreen(), slideInFromRight),
-    ),     GoRoute(
+      pageBuilder: (context, state) => buildTransitionPage(
+        // Provide SignInBloc for the LoginScreen
+        BlocProvider(
+          create: (context) => sl<SignInBloc>(),
+          child: const LoginScreen(),
+        ),
+        slideInFromRight,
+      ),
+    ),
+    GoRoute(
       path: EmailLoginScreen.path,
-      pageBuilder: (context, state) =>
-          buildTransitionPage(const EmailLoginScreen(), slideInFromRight),
+      pageBuilder: (context, state) => buildTransitionPage(
+        // Provide SignInBloc for the EmailLoginScreen
+        BlocProvider(
+          create: (context) => sl<SignInBloc>(),
+          child: const EmailLoginScreen(),
+        ),
+        slideInFromRight,
+      ),
     ),
     GoRoute(
       path: OtpVerificationScreen.path,
       pageBuilder: (context, state) {
         final arguments = state.extra as Map<String, dynamic>;
-        final countryCode = arguments['countryCode'] ?? "";
         final mobile = arguments['mobile'] ?? "";
         final email = arguments['email'] ?? "";
 
         return buildTransitionPage(
-            OtpVerificationScreen(countryCode: countryCode,mobile: mobile,email: email,), slideInFromRight);
+          // Use MultiBlocProvider for screens needing multiple BLoCs
+          MultiBlocProvider(
+            providers: [
+              // For resending OTP
+              BlocProvider(create: (context) => sl<SignInBloc>()),
+              // For verifying OTP
+              BlocProvider(create: (context) => sl<VerifyOtpBloc>()),
+            ],
+            child: OtpVerificationScreen(
+              mobile: mobile,
+              email: email,
+            ),
+          ),
+          slideInFromRight,
+        );
       },
     ),
+
+
 
     GoRoute(
       path: ProfileScreen.path,
@@ -90,46 +121,37 @@ final GoRouter router = GoRouter(
         return buildTransitionPage(ProfileScreen(), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: AddExperienceScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(AddExperienceScreen(), slideInFromRight);
       },
     ),
-
-
     GoRoute(
       path: EditExperienceScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(EditExperienceScreen(), slideInFromRight);
       },
     ),
-
-
     GoRoute(
-      path: CalendarScreen.path,
+      path: CalendarScreenProvider.path,
       pageBuilder: (context, state) {
-        return buildTransitionPage(CalendarScreen(), slideInFromRight);
+        return buildTransitionPage(CalendarScreenProvider(), slideInFromRight);
       },
     ),
-
-
     GoRoute(
       path: ConsultationPricingScreen.path,
       pageBuilder: (context, state) {
-        return buildTransitionPage(ConsultationPricingScreen(), slideInFromRight);
+        return buildTransitionPage(
+            ConsultationPricingScreen(), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: NotificationsScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(NotificationsScreen(), slideInFromRight);
       },
     ),
-
-
     GoRoute(
       path: AppointmentDetailsScreen.path,
       pageBuilder: (context, state) {
@@ -138,48 +160,44 @@ final GoRouter router = GoRouter(
             AppointmentDetailsScreen(appointmentId: userId), slideInFromRight);
       },
     ),
-
-
     GoRoute(
       path: BookAppointmentScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(BookAppointmentScreen(), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: SessionClientDetail.path,
       pageBuilder: (context, state) {
         String clientId = state.extra as String;
-        return buildTransitionPage(SessionClientDetail(clientId: clientId,), slideInFromRight);
+        return buildTransitionPage(
+            SessionClientDetail(
+              clientId: clientId,
+            ),
+            slideInFromRight);
       },
     ),
-
     GoRoute(
       path: ChatsScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(ChatsScreen(), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: ChatDetailScreen.path,
       pageBuilder: (context, state) {
-
         ChatsEntity chatData = state.extra as ChatsEntity;
 
-
-        return buildTransitionPage(ChatDetailScreen(chatData: chatData), slideInFromRight);
+        return buildTransitionPage(
+            ChatDetailScreen(chatData: chatData), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: LocationScreen.path,
       pageBuilder: (context, state) {
         return buildTransitionPage(LocationScreen(), slideInFromRight);
       },
     ),
-
     GoRoute(
       path: ReportScreen.path,
       pageBuilder: (context, state) {
@@ -197,8 +215,6 @@ final GoRouter router = GoRouter(
             CreateProfileScreen(userId: userId, page: page), slideInFromRight);
       },
     ),*/
-
-
 
     ShellRoute(
       navigatorKey: GlobalKey<NavigatorState>(),
@@ -228,7 +244,6 @@ final GoRouter router = GoRouter(
         ),
       ],
     ),
-
 
     /* GoRoute(
       path: ExploreDetailsScreen.path,

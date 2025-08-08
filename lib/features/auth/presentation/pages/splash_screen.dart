@@ -15,6 +15,25 @@ import 'package:therapist/features/my_account/presentation/manager/account_bloc.
 
 import '../../../../core/services/injection/injectiontion_container.dart';
 
+
+class SplashScreenProvider extends StatelessWidget {
+  const SplashScreenProvider({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        // For resending OTP
+        BlocProvider(create: (context) => sl<TokenBloc>()),
+        // For verifying OTP
+        BlocProvider(create: (context) => sl<AccountBloc>()),
+      ],
+      child: SplashScreen(),
+    );
+  }
+}
+
+
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -30,13 +49,18 @@ class _SplashScreenState extends State<SplashScreen> {
       final refreshToken = cacheHelper.getRefreshToken();
 
       if (refreshToken == null) {
+
+        await Future.delayed(const Duration(milliseconds: 2500));
+        if (!mounted) return;
+
         if (cacheHelper.isFirstTime()) {
           context.go(WelcomeScreen.path);
         } else {
           context.go(LoginScreen.path);
         }
       } else {
-        context.read<TokenBloc>().add(RefreshTokenEvent(refreshToken: refreshToken));
+        context.read<TokenBloc>().add(
+            RefreshTokenEvent(refreshToken: refreshToken));
       }
     });
   }
@@ -62,7 +86,7 @@ class _SplashScreenState extends State<SplashScreen> {
               if (state is TokenError) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content:
-                        Text("You have been logged out\nPlease login again")));
+                    Text("You have been logged out\nPlease login again")));
 
                 context.go(LoginScreen.path);
               } else if (state is TokenSuccess) {
@@ -80,11 +104,11 @@ class _SplashScreenState extends State<SplashScreen> {
               if (state is AccountError) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content:
-                        Text("You have been logged out\nPlease login again")));
+                    Text("You have been logged out\nPlease login again")));
                 context.go(LoginScreen.path);
               } else if (state is AccountSuccess) {
                 cacheHelper
-                    .cacheTherapist(TherapistModel.fromEntity(state.therapist));
+                    .cacheTherapist(state.therapist as TherapistModel);
 
                 context.go(HomeScreen.path);
               }

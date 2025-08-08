@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:therapist/core/extentions/text_style_extentions.dart';
 
 import '../../../../core/styles/app_text_styles.dart';
+import '../../../auth/domain/entities/therapist_entity.dart';
 import '../../../master/domain/entities/expertise_entity.dart';
 
 class ExpertiseItem extends StatelessWidget {

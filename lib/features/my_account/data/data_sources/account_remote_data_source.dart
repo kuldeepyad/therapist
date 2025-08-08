@@ -1,55 +1,33 @@
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:http/http.dart' as http;
 import 'package:therapist/features/auth/data/models/therapist_model.dart';
+import 'package:therapist/features/my_account/data/models/all_slots_model.dart';
 import 'package:therapist/features/my_account/domain/use_cases/update_therapist_usecase.dart';
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/app_exceptions.dart';
+import '../../domain/use_cases/create_slots_usecase.dart';
+import '../../domain/use_cases/delete_slots_usecase.dart';
+import '../../domain/use_cases/get_slots_usecase.dart';
 import '../models/session_model.dart';
 
 abstract class AccountRemoteDataSource {
   Future<TherapistModel> updateTherapistProfile(UpdateTherapistParams params);
 
-  Future<PricingModel> getConsultationPricing(String token, String id);
-
   Future<TherapistModel> getTherapist(String token, String therapistId);
 
-  Future<List<SessionSlotModel>> getSessionSlots(String token, String therapistId,bool priceType);
+  Future<AllSlotsModel> getSlots(GetSlotsParams params);
 
-  Future<void> generateSessionSlots(String token, String therapistId, int day,
-      String startTime, String endTime, bool affordable);
+  Future<void> deleteSlots(DeleteSlotsParams params);
 
-  Future<void> deleteSessionSlots(String token, String therapistId, int day, String startTime, String endTime);
+  Future<void> createSlots(CreateSlotsParams params);
 
-  Future<void> deleteInPersonSessionSlots(String token, String therapistId, int day, String startTime, String endTime);
-
-  Future<void> deletePreConsultationSessionSlots(String token, String therapistId, int day, String startTime, String endTime);
-
-
-  Future<void> generateTherapistInPersonSlots(String token, String therapistId,
-      int day, String startTime, String endTime, bool affordable);
-
-  Future<void> generateTherapistPreconsultationSlots(
-      String token,
-      String therapistId,
-      int day,
-      String startTime,
-      String endTime,
-      bool affordable);
-
-
-  Future<List<SessionSlotModel>> getSessionSlotsInPerson(String token, String therapistId,bool priceType);
-
-  Future<List<SessionSlotModel>> getSessionSlotsPreConsultation(String token, String therapistId,bool priceType);
-
+  Future<SessionPricingModel> getConsultationPricing(String token, String id);
 
 
 }
-
-
-
-
 
 class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
   final http.Client client;
@@ -61,7 +39,7 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
       UpdateTherapistParams params) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.updateTherapistDetail),
+        Uri.parse("${ApiConstants.editTherapistProfile}/${params.therapistId}"),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${params.token}',
@@ -69,7 +47,7 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
         body: params.toEncodedJson(), // Use the URL-encoded body
       );
 
-      log('POST ${ApiConstants.updateTherapistDetail}');
+      log('POST ${ApiConstants.editTherapistProfile}/${params.therapistId}');
       log('Request Headers: ${json.encode({
             'Content-Type': 'application/json',
           })}');
@@ -79,8 +57,8 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          return TherapistModel.fromJson(responseBody['data']);
+        if (responseBody.containsKey('therapist')) {
+          return TherapistModel.fromJson(responseBody['therapist']);
         } else {
           throw ServerException(
             message:
@@ -125,8 +103,8 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          return TherapistModel.fromJson(responseBody['data']);
+        if (responseBody.containsKey('therapist')) {
+          return TherapistModel.fromJson(responseBody['therapist']);
         } else {
           throw ServerException(
             message:
@@ -152,7 +130,180 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
   }
 
   @override
-  Future<PricingModel> getConsultationPricing(String token, String id) async {
+  Future<AllSlotsModel> getSlots(GetSlotsParams params) async {
+    final uri =
+        Uri.parse('${ApiConstants.getSlots}/${params.therapistId}')
+            .replace(
+      queryParameters: {
+        'sessionType': params.sessionType,
+        'appointmentType': params.appointmentType,
+      },
+    );
+
+    // Log the final, complete URL that will be requested.
+    log('GET ${uri.toString()}');
+    log('Request Headers: ${json.encode({
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${params.token}',
+        })}');
+
+    try {
+      // 2. Make the GET request. Note that the 'body' parameter has been removed.
+      final response = await client.get(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${params.token}',
+        },
+      );
+
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseBody = json.decode(response.body);
+        if (responseBody.containsKey('slots') &&
+            responseBody['slots'] is List) {
+          final List<dynamic> slotsJson = responseBody['slots'];
+          return AllSlotsModel.fromJson(slotsJson);
+        } else {
+          throw ServerException(
+            message: responseBody['message'] ?? 'Invalid response format',
+            statusCode: response.statusCode,
+          );
+        }
+      } else {
+        final errorMessage =
+            json.decode(response.body)['message'] ?? 'Failed to fetch slots';
+        throw ServerException(
+          message: errorMessage,
+          statusCode: response.statusCode,
+        );
+      }
+    } on http.ClientException {
+      throw NetworkException(message: 'No internet connection', statusCode: 0);
+    } on ServerException {
+      rethrow; // Re-throw the specific exception without wrapping it.
+    } catch (e) {
+      log('Unexpected error in getSlots: ${e.toString()}');
+      throw ServerException(
+        message: 'An unexpected error occurred',
+        statusCode: 500,
+      );
+    }
+  }
+
+  @override
+  Future<void> deleteSlots(DeleteSlotsParams params) async {
+    try {
+      final response = await client.post(
+        Uri.parse(ApiConstants.deleteSlots),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${params.token}',
+        },
+        body: jsonEncode({
+          'therapistId': params.therapistId,
+          'dayOfWeek': params.day,
+          "startTime": params.startTime,
+          "endTime": params.endTime,
+          "sessionType": params.sessionType,
+          "appointmentType": params.appointmentType
+        }),
+      );
+
+      log('POST ${ApiConstants.deleteSlots}');
+      log('Request Headers: ${{
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${params.token}',
+      }}');
+      log('Request Body: ${{
+        'therapistId': params.therapistId,
+        'dayOfWeek': params.day,
+        "startTime": params.startTime,
+        "endTime": params.endTime,
+        "sessionType": params.sessionType,
+        "appointmentType": params.appointmentType
+      }}');
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+
+      } else {
+        throw ServerException(
+          message: 'Failed to Add Session Slots.',
+          statusCode: response.statusCode,
+        );
+      }
+    } on http.ClientException {
+      throw NetworkException(message: 'No internet connection', statusCode: 0);
+    } catch (e) {
+      log(e.toString());
+      throw ServerException(
+        message: 'Unexpected error occurred',
+        statusCode: 500,
+      );
+    }
+  }
+
+  @override
+  Future<void> createSlots(CreateSlotsParams params) async {
+    try {
+      final response = await client.post(
+        Uri.parse(ApiConstants.createSlots),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ${params.token}',
+        },
+        body: jsonEncode({
+          'therapistId': params.therapistId,
+          'dayOfWeek': params.day,
+          "startTime": params.startTime,
+          "endTime": params.endTime,
+          "sessionType": params.sessionType,
+          "appointmentType": params.appointmentType
+        }),
+      );
+
+      log('POST ${ApiConstants.createSlots}');
+      log('Request Headers: ${{
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ${params.token}',
+      }}');
+      log('Request Body: ${{
+        'therapistId': params.therapistId,
+        'dayOfWeek': params.day,
+        "startTime": params.startTime,
+        "endTime": params.endTime,
+        "sessionType": params.sessionType,
+        "appointmentType": params.appointmentType
+      }}');
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 201) {
+
+      } else {
+        throw ServerException(
+          message: 'Failed to Add Session Slots.',
+          statusCode: response.statusCode,
+        );
+      }
+    } on http.ClientException {
+      throw NetworkException(message: 'No internet connection', statusCode: 0);
+    } catch (e) {
+      log(e.toString());
+      throw ServerException(
+        message: 'Unexpected error occurred',
+        statusCode: 500,
+      );
+    }
+  }
+
+  @override
+  Future<SessionPricingModel> getConsultationPricing(
+      String token, String id) async {
     try {
       final response = await client.post(
         Uri.parse(ApiConstants.getSessionPricing),
@@ -176,7 +327,7 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
         if (responseBody.containsKey('data')) {
-          return PricingModel.fromJson(responseBody['data']);
+          return SessionPricingModel.fromJson(responseBody['data']);
         } else {
           throw ServerException(
             message: responseBody['message'] ??
@@ -206,526 +357,4 @@ class AccountRemoteDataSourceImpl implements AccountRemoteDataSource {
     }
   }
 
-  @override
-  Future<List<SessionSlotModel>> getSessionSlots(String token, String therapistId,bool priceType) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.getSessionSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'therapistId': therapistId,
-          'price_type': priceType,
-        }),
-      );
-
-      log('GET ${ApiConstants.getSessionSlots}/$therapistId');
-      log('Request Headers: ${json.encode({
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token'
-          })}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          final List<dynamic> jsonResponse =
-              json.decode(response.body)['data']['slots'];
-          return jsonResponse
-              .map((json) => SessionSlotModel.fromJson(json))
-              .toList();
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to fetch data',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to fetch therapist list',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> generateSessionSlots(String token, String therapistId, int day,
-      String startTime, String endTime, bool affordable) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.generateSessionSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-          "affordable": affordable
-        }),
-      );
-
-      log('POST ${ApiConstants.generateSessionSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> deleteSessionSlots(String token, String therapistId, int day, String startTime, String endTime) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.deleteSessionSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-        }),
-      );
-
-      log('POST ${ApiConstants.deleteSessionSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> generateTherapistInPersonSlots(String token, String therapistId,
-      int day, String startTime, String endTime, bool affordable) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.generateTherapistInPersonSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-          "affordable": affordable
-        }),
-      );
-
-      log('POST ${ApiConstants.generateTherapistInPersonSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> generateTherapistPreconsultationSlots(String token, String therapistId, int day, String startTime, String endTime, bool affordable) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.generateTherapistPreConsultationSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-          "affordable": affordable
-        }),
-      );
-
-      log('POST ${ApiConstants.generateTherapistPreConsultationSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<List<SessionSlotModel>> getSessionSlotsInPerson(String token, String therapistId, bool priceType) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.getInPersonSlotsByTherapist),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'therapistId': therapistId,
-          'price_type': priceType,
-        }),
-      );
-
-      log('GET ${ApiConstants.getInPersonSlotsByTherapist}');
-      log('Request Headers: ${json.encode({
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      })}');
-      log('Request Body: ${{
-        'therapistId': therapistId,
-        'price_type': priceType,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          final List<dynamic> jsonResponse =
-          json.decode(response.body)['data']['inPerson_slots'];
-          return jsonResponse
-              .map((json) => SessionSlotModel.fromJson(json))
-              .toList();
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to fetch data',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to fetch therapist list',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<List<SessionSlotModel>> getSessionSlotsPreConsultation(String token, String therapistId, bool priceType) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.getPreConsultationSlotsByTherapist),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'therapistId': therapistId,
-          'price_type': priceType,
-        }),
-      );
-
-      log('GET ${ApiConstants.getPreConsultationSlotsByTherapist}/$therapistId');
-      log('Request Headers: ${json.encode({
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      })}');
-      log('Request Body: ${{
-        'therapistId': therapistId,
-        'price_type': priceType,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          final List<dynamic> jsonResponse =
-          json.decode(response.body)['data']['preconsultation_slots'];
-          return jsonResponse
-              .map((json) => SessionSlotModel.fromJson(json))
-              .toList();
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to fetch data',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to fetch therapist list',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> deleteInPersonSessionSlots(String token, String therapistId, int day, String startTime, String endTime) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.deleteInPersonSessionSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-        }),
-      );
-
-      log('POST ${ApiConstants.deleteInPersonSessionSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('message')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
-
-  @override
-  Future<void> deletePreConsultationSessionSlots(String token, String therapistId, int day, String startTime, String endTime) async {
-    try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.deletePreConsultationSessionSlots),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'day': day,
-          'start_time': startTime,
-          "end_time": endTime,
-          "therapistId": therapistId,
-        }),
-      );
-
-      log('POST ${ApiConstants.deletePreConsultationSessionSlots}');
-      log('Request Headers: ${{
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token'
-      }}');
-      log('Request Body: ${{
-        'day': day,
-        'start_time': startTime,
-        "end_time": endTime,
-        "therapistId": therapistId,
-      }}');
-      log('Response Status: ${response.statusCode}');
-      log('Response Body: ${response.body}');
-
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('message')) {
-          // return TherapistModel.fromJson(responseBody['data']);
-        } else {
-          throw ServerException(
-            message: responseBody['message'] ?? 'Failed to Add Session Slots.',
-            statusCode: response.statusCode,
-          );
-        }
-      } else {
-        throw ServerException(
-          message: 'Failed to Add Session Slots.',
-          statusCode: response.statusCode,
-        );
-      }
-    } on http.ClientException {
-      throw NetworkException(message: 'No internet connection', statusCode: 0);
-    } catch (e) {
-      log(e.toString());
-      throw ServerException(
-        message: 'Unexpected error occurred',
-        statusCode: 500,
-      );
-    }
-  }
 }

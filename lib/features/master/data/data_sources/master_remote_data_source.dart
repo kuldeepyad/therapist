@@ -87,7 +87,7 @@ class MasterRemoteDataSourceImpl implements MasterRemoteDataSource {
   Future<List<ConcernModel>> getConcerns(String userType, String token) async {
     try {
       final response = await client.post(
-        Uri.parse(ApiConstants.getConcernByRole),
+        Uri.parse(ApiConstants.getConcerns),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -97,7 +97,7 @@ class MasterRemoteDataSourceImpl implements MasterRemoteDataSource {
         }),
       );
 
-      log('POST ${ApiConstants.getConcernByRole}');
+      log('POST ${ApiConstants.getConcerns}');
       log('Request Headers: ${{
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -146,14 +146,14 @@ class MasterRemoteDataSourceImpl implements MasterRemoteDataSource {
   Future<List<ExpertiseModel>> getExpertise(String token) async {
     try {
       final response = await client.get(
-        Uri.parse(ApiConstants.getAllExpertise),
+        Uri.parse(ApiConstants.getExpertise),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
       );
 
-      log('POST ${ApiConstants.getAllExpertise}');
+      log('POST ${ApiConstants.getExpertise}');
       log('Request Headers: ${{
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -200,14 +200,14 @@ class MasterRemoteDataSourceImpl implements MasterRemoteDataSource {
   Future<List<SpecialityModel>> getSpeciality(String token) async {
     try {
       final response = await client.get(
-        Uri.parse(ApiConstants.getAllSpecialization),
+        Uri.parse(ApiConstants.getSpecialization),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
       );
 
-      log('POST ${ApiConstants.getAllSpecialization}');
+      log('POST ${ApiConstants.getSpecialization}');
       log('Request Headers: ${{
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -254,14 +254,14 @@ class MasterRemoteDataSourceImpl implements MasterRemoteDataSource {
   Future<List<StateModel>> getStates(String token) async {
     try {
       final response = await client.get(
-        Uri.parse(ApiConstants.getStateList),
+        Uri.parse(ApiConstants.getAllStates),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
       );
 
-      log('POST ${ApiConstants.getStateList}');
+      log('POST ${ApiConstants.getAllStates}');
       log('Request Headers: ${{
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',

@@ -16,7 +16,7 @@ import 'package:therapist/features/insights/presentation/manager/appointment_gra
 import 'package:therapist/features/insights/presentation/manager/live_chat_graph/live_chat_graph_bloc.dart';
 import 'package:therapist/features/my_account/presentation/manager/account_bloc.dart';
 import 'package:therapist/features/my_account/presentation/manager/consultancy_bloc/consultant_pricing_bloc.dart';
-import 'package:therapist/features/my_account/presentation/manager/session_slots/session_slots_bloc.dart';
+import 'package:therapist/features/my_account/presentation/manager/slots/slots_bloc.dart';
 import 'package:therapist/features/sessions/presentation/manager/appointment_details/appointment_details_bloc.dart';
 import 'package:therapist/features/sessions/presentation/manager/appointment_history/appointment_history_bloc.dart';
 import 'package:therapist/features/sessions/presentation/manager/client_history/client_history_bloc.dart';
@@ -30,7 +30,6 @@ import 'package:therapist/src/generated/i18n/app_localizations.dart';
 import 'core/services/injection/injectiontion_container.dart';
 import 'core/services/routes/app_router.dart';
 import 'core/styles/app_colors.dart';
-import 'features/auth/presentation/bloc/send_otp/send_otp_bloc.dart';
 import 'features/auth/presentation/bloc/sign_in/sign_in_bloc.dart';
 import 'features/auth/presentation/bloc/token/token_bloc.dart';
 import 'features/auth/presentation/bloc/verify_otp/verify_otp_bloc.dart';
@@ -43,13 +42,7 @@ import 'features/master/presentation/manager/expertise/expertise_bloc.dart';
 import 'features/master/presentation/manager/speciality/speciality_bloc.dart';
 import 'features/master/presentation/manager/states/states_bloc.dart';
 import 'features/master/presentation/manager/user_type/user_type_bloc.dart';
-import 'features/my_account/presentation/manager/delete_in_person_session_slots/delete_in_person_session_bloc.dart';
-import 'features/my_account/presentation/manager/delete_pre_consultation_session_slots/delete_pre_consultation_session_bloc.dart';
-import 'features/my_account/presentation/manager/generate_session_slots/generare_session_slot_bloc.dart';
-import 'features/my_account/presentation/manager/generate_session_slots_in_person/generate_session_slots_in_person_bloc.dart';
-import 'features/my_account/presentation/manager/generate_session_slots_pre_consultation/generate_session_slots_pre_consultation_bloc.dart';
-import 'features/my_account/presentation/manager/session_slots_in_person/session_slots_in_person_bloc.dart';
-import 'features/my_account/presentation/manager/session_slots_pre_consultation/session_slots_preconsultation_bloc.dart';
+
 import 'features/sessions/presentation/manager/cancelled_appointment/cancelled_appointment_bloc.dart';
 import 'features/sessions/presentation/manager/completed_appointment/completed_appointment_bloc.dart';
 import 'features/sessions/presentation/manager/upcoming_appointment/upcoming_appointment_bloc.dart';
@@ -90,9 +83,6 @@ class MyApp extends StatelessWidget {
                     BlocProvider<SignInBloc>(
                       create: (context) => sl<SignInBloc>(),
                     ),
-                    BlocProvider<SendOtpBloc>(
-                      create: (context) => sl<SendOtpBloc>(),
-                    ),
                     BlocProvider<VerifyOtpBloc>(
                       create: (context) => sl<VerifyOtpBloc>(),
                     ),
@@ -117,12 +107,10 @@ class MyApp extends StatelessWidget {
                     BlocProvider<ConsultantPricingBloc>(
                       create: (context) => sl<ConsultantPricingBloc>(),
                     ),
-                    BlocProvider<SessionSlotsBloc>(
-                      create: (context) => sl<SessionSlotsBloc>(),
+                    BlocProvider<SlotsBloc>(
+                      create: (context) => sl<SlotsBloc>(),
                     ),
-                    BlocProvider<GenerateSessionSlotsBloc>(
-                      create: (context) => sl<GenerateSessionSlotsBloc>(),
-                    ),
+
                     BlocProvider<CancelledAppointmentBloc>(
                       create: (context) => sl<CancelledAppointmentBloc>(),
                     ),
@@ -135,8 +123,8 @@ class MyApp extends StatelessWidget {
                     BlocProvider<AppointmentDetailsBloc>(
                       create: (context) => sl<AppointmentDetailsBloc>(),
                     ),
-                    BlocProvider<SlotsBloc>(
-                      create: (context) => sl<SlotsBloc>(),
+                    BlocProvider<BookingSlotsBloc>(
+                      create: (context) => sl<BookingSlotsBloc>(),
                     ),
                     BlocProvider<AllUserBloc>(
                       create: (context) => sl<AllUserBloc>(),
@@ -195,28 +183,7 @@ class MyApp extends StatelessWidget {
                     BlocProvider<ReadMessageBloc>(
                       create: (context) => sl<ReadMessageBloc>(),
                     ),
-                    BlocProvider<SessionSlotsInPersonBloc>(
-                      create: (context) => sl<SessionSlotsInPersonBloc>(),
-                    ),
-                    BlocProvider<SessionSlotsPreconsultationBloc>(
-                      create: (context) =>
-                          sl<SessionSlotsPreconsultationBloc>(),
-                    ),
-                    BlocProvider<GenerateSessionSlotsInPersonBloc>(
-                      create: (context) =>
-                          sl<GenerateSessionSlotsInPersonBloc>(),
-                    ),
-                    BlocProvider<GenerateSessionSlotsPreConsultationBloc>(
-                      create: (context) =>
-                          sl<GenerateSessionSlotsPreConsultationBloc>(),
-                    ),
-                    BlocProvider<DeleteInPersonSessionBloc>(
-                      create: (context) => sl<DeleteInPersonSessionBloc>(),
-                    ),
-                    BlocProvider<DeletePreConsultationSessionBloc>(
-                      create: (context) =>
-                          sl<DeletePreConsultationSessionBloc>(),
-                    ),
+
                   ],
                   child: MaterialApp.router(
                     title: 'Therapist',

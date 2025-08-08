@@ -14,9 +14,9 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, String>> mobileSignIn(
-      String mobile, String countryCode) async {
+      String mobile) async {
     try {
-      final user = await remoteDataSource.mobileSignIn(mobile, countryCode);
+      final user = await remoteDataSource.therapistLoginMobile(mobile);
       return Right(user);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
@@ -31,38 +31,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, String>> emailSignIn(String email) async {
     try {
-      final user = await remoteDataSource.emailSignIn(email);
-      return Right(user);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
-    } catch (e) {
-      return const Left(UnexpectedFailure(
-          message: 'Unexpected error occurred', statusCode: 500));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> sendMobileOTP(
-      String mobile, String countryCode) async {
-    try {
-      final user = await remoteDataSource.sendMobileOTP(mobile, countryCode);
-      return Right(user);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
-    } catch (e) {
-      return const Left(UnexpectedFailure(
-          message: 'Unexpected error occurred', statusCode: 500));
-    }
-  }
-
-  @override
-  Future<Either<Failure, void>> sendEmailOTP(String email) async {
-    try {
-      final user = await remoteDataSource.sendEmailOTP(email);
+      final user = await remoteDataSource.therapistLoginEmail(email);
       return Right(user);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));

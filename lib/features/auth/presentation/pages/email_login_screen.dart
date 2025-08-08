@@ -27,7 +27,7 @@ class _EmailLoginScreenState extends State<EmailLoginScreen> {
 
   void onLogin() {
     final email = emailController.text.trim();
-    BlocProvider.of<SignInBloc>(context).add(EmailSignInEvent(email: email));
+    context.read<SignInBloc>().add(EmailSignInEvent(email: email));
   }
 
   @override

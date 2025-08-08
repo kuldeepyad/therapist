@@ -159,7 +159,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.inPerson["30"].toString()}",
+                                            "\u20B9 ${pricing.inPerson.priceFor30Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -175,7 +175,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.inPerson["50"].toString()}",
+                                            "\u20B9 ${pricing.inPerson.priceFor50Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -191,7 +191,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.inPerson["60"].toString()}",
+                                            "\u20B9 ${pricing.inPerson.priceFor60Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -219,7 +219,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      "Audio",
+                                      "Online",
                                       style: AppTextStyles.nunito16w800.black10,
                                     ),
 
@@ -233,7 +233,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.audio["30"].toString()}",
+                                            "\u20B9 ${pricing.online.priceFor30Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -249,7 +249,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.audio["50"].toString()}",
+                                            "\u20B9 ${pricing.online.priceFor30Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -265,7 +265,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.audio["60"].toString()}",
+                                            "\u20B9 ${pricing.online.priceFor30Min.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],
@@ -278,80 +278,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                               ),
                             ),
                           ),
-                          /// video
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 10.h),
-                            child: Container(
-                              width: context.width,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  border: Border.all(color: AppColors.whiteDarkColour, width: 0.5.w),
-                                  color: AppColors.primary1Colour),
-                              child: Padding(
-                                padding: EdgeInsets.all(16.r),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "Video",
-                                      style: AppTextStyles.nunito16w800.black10,
-                                    ),
 
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "30 Mins",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                          Spacer(),
-                                          Text(
-                                            "\u20B9 ${pricing.video["30"].toString()}",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "50 Mins",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                          Spacer(),
-                                          Text(
-                                            "\u20B9 ${pricing.video["50"].toString()}",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "60 Mins",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                          Spacer(),
-                                          Text(
-                                            "\u20B9 ${pricing.video["60"].toString()}",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
                           /// chats
                           Padding(
                             padding: EdgeInsets.symmetric(vertical: 10.h),
@@ -381,50 +308,7 @@ class _ConsultationPricingScreenState extends State<ConsultationPricingScreen> {
                                           ),
                                           Spacer(),
                                           Text(
-                                            "\u20B9 ${pricing.chat["per_min"].toString()}",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-
-
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          /// preconsultation
-                          Padding(
-                            padding: EdgeInsets.symmetric(vertical: 10.h),
-                            child: Container(
-                              width: context.width,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  border: Border.all(color: AppColors.whiteDarkColour, width: 0.5.w),
-                                  color: AppColors.primary1Colour),
-                              child: Padding(
-                                padding: EdgeInsets.all(16.r),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "Pre-consultation",
-                                      style: AppTextStyles.nunito16w800.black10,
-                                    ),
-
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 10.h),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            "30 Mins",
-                                            style: AppTextStyles.nunito14w400.black10,
-                                          ),
-                                          Spacer(),
-                                          Text(
-                                            "\u20B9 ${pricing.preConsultation["30"].toString()}",
+                                            "\u20B9 ${pricing.chat.perMin.toString()}",
                                             style: AppTextStyles.nunito14w400.black10,
                                           ),
                                         ],

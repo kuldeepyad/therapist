@@ -1,6 +1,6 @@
 class SessionSlotsEntity {
   final int day;
-  final List<SlotEntity>? slots;
+  final List<SlotsEntity>? slots;
 
   SessionSlotsEntity({
     required this.day,
@@ -8,12 +8,12 @@ class SessionSlotsEntity {
   });
 }
 
-class SlotEntity {
+class SlotsEntity {
   final String scheduleFrom;
   final String scheduleTo;
   final int bookedStatus;
 
-  SlotEntity({
+  SlotsEntity({
     required this.scheduleFrom,
     required this.scheduleTo,
     required this.bookedStatus,

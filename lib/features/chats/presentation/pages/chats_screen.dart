@@ -676,10 +676,10 @@ class _ChatsViewState extends State<ChatsView>
     therapistId = cacheHelper.getTherapistId();
     therapist = cacheHelper.getTherapist();
 
-    switchValue = therapist?.liveStatus ?? false;
+    switchValue = therapist?.online ?? false;
 
     print("2516====>${switchValue}");
-    print("2516====>${therapist?.liveStatus}");
+    print("2516====>${therapist?.online}");
 
     _tabController = TabController(length: 3, vsync: this);
 
@@ -752,7 +752,7 @@ class _ChatsViewState extends State<ChatsView>
 
             if (therapist != null) {
               final updatedTherapist = (therapist as TherapistModel)
-                  .copyWith(liveStatus: state.newStatus);
+                  .copyWith(online: state.newStatus);
               cacheHelper.cacheTherapist(updatedTherapist);
             }
 

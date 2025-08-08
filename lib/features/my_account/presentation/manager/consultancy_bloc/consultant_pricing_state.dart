@@ -13,7 +13,7 @@ class ConsultantPricingInitial extends ConsultantPricingState {}
 class ConsultantPricingLoading extends ConsultantPricingState {}
 
 class ConsultantPricingSuccess extends ConsultantPricingState {
-  final PricingEntity pricingEntity;
+  final SessionPricingEntity pricingEntity;
 
   const ConsultantPricingSuccess({required this.pricingEntity});
 

@@ -20,22 +20,19 @@ import '../../../../core/constants/texts_constants.dart';
 import '../../../../core/services/injection/injectiontion_container.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/app_text_styles.dart';
-import '../bloc/send_otp/send_otp_bloc.dart';
+import '../bloc/sign_in/sign_in_bloc.dart';
 import '../bloc/verify_otp/verify_otp_bloc.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
-  const OtpVerificationScreen(
-      {super.key,
-      required this.countryCode,
-      required this.mobile,
-      required this.email});
+  const OtpVerificationScreen({
+    super.key,
+    required this.mobile,
+    required this.email,
+  });
 
   static const path = '/otp-screen';
 
-  final String countryCode;
-
   final String mobile;
-
   final String email;
 
   @override
@@ -87,10 +84,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   void _resendOtp() {
     if (_isResendEnabled) {
       if (widget.email.isNotEmpty) {
-        context.read<SendOtpBloc>().add(EmailSendOtpEvent(email: widget.email));
+        context.read<SignInBloc>().add(EmailSignInEvent(email: widget.email));
       } else {
-        context.read<SendOtpBloc>().add(MobileSendOtpEvent(
-              countryCode: widget.countryCode,
+        context.read<SignInBloc>().add(MobileSignInEvent(
               mobile: widget.mobile,
             ));
       }
@@ -106,8 +102,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             .read<VerifyOtpBloc>()
             .add(EmailVerifyOtpEvent(email: widget.email, otp: _otp));
       } else {
-        context.read<VerifyOtpBloc>().add(MobileVerifyOtpEvent(
-            countryCode: widget.countryCode, mobile: widget.mobile, otp: _otp));
+        context
+            .read<VerifyOtpBloc>()
+            .add(MobileVerifyOtpEvent(mobile: widget.mobile, otp: _otp));
       }
     } else {
       // OTP is invalid, show an error message
@@ -132,20 +129,20 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       ),
       body: MultiBlocListener(
         listeners: [
-          BlocListener<SendOtpBloc, SendOtpState>(
+          BlocListener<SignInBloc, SignInState>(
             listener: (context, state) {
-              if (state is SendOtpLoading) {
+              if (state is SignInLoading) {
                 showDialog(
                   context: context,
                   barrierDismissible: false,
                   builder: (_) => const FullScreenLoader(),
                 );
-              } else if (state is SendOtpError) {
+              } else if (state is SignInError) {
                 Navigator.of(context, rootNavigator: true).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text(state.message)),
                 );
-              } else if (state is SendOtpSuccess) {
+              } else if (state is SignInSuccess) {
                 Navigator.of(context, rootNavigator: true).pop();
               }
             },
@@ -169,7 +166,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 Navigator.of(context, rootNavigator: true).pop();
 
                 cacheHelper.cacheTherapistId(state.user.id);
-                cacheHelper.cacheTherapist(TherapistModel.fromEntity(state.user));
+                cacheHelper.cacheTherapist(state.user as TherapistModel);
                 cacheHelper.cacheAccessToken(state.user.token);
                 cacheHelper.cacheRefreshToken(state.user.refreshToken);
 
@@ -196,9 +193,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 height: 5.h,
               ),
               Text(
-                widget.email.isNotEmpty
-                    ? widget.email
-                    : "${widget.countryCode} ${widget.mobile}",
+                widget.email.isNotEmpty ? widget.email : widget.mobile,
                 style: AppTextStyles.nunito20w800.white10,
                 textAlign: TextAlign.center,
               ),
