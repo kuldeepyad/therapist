@@ -7,21 +7,26 @@ import 'package:therapist/features/sessions/data/models/refer_model.dart';
 
 import '../../../../core/constants/api_constants.dart';
 import '../../../../core/error/app_exceptions.dart';
-import '../models/appointment_detail_model.dart';
 import '../models/appointment_model.dart';
 import '../models/booking_history_model.dart';
-import '../models/client_model.dart';
 import '../models/session_notes_model.dart';
 import '../models/user_model.dart';
 
 abstract class AppointmentRemoteDataSource {
-  Future<List<AppointmentModel>> getAllAppointments(
-      String token, String userId, int status);
 
-  Future<AppointmentDetailsModel> getAppointmentDetail(String token, String appointmentId);
+  Future<List<AppointmentModel>> getUpcomingAppointments(
+      String token, String therapistId);
+
+  Future<List<AppointmentModel>> getCompletedAppointments(
+      String token, String therapistId);
+
+  Future<List<AppointmentModel>> getCancelledAppointments(
+      String token, String therapistId);
+
+  Future<AppointmentModel> getAppointmentDetail(String token, String appointmentId);
   
 
-  Future<List<ClientModel>> getClientList(String token);
+  Future<List<UserModel>> getClientList(String token,String therapistId);
 
   Future<List<ReferModel>> getReferList(String token);
 
@@ -50,28 +55,20 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
   AppointmentRemoteDataSourceImpl({required this.client});
 
   @override
-  Future<List<AppointmentModel>> getAllAppointments(String token, String therapistId, int status) async {
+  Future<List<AppointmentModel>> getUpcomingAppointments(String token, String therapistId) async {
     try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.getTherapistAppointmentsByStatus),
+      final response = await client.get(
+        Uri.parse("${ApiConstants.getupcomingappointmentsbytherapist}/$therapistId"),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({
-          'therapistID': therapistId,
-          'booking_status': status,
-        }),
+
       );
 
-      log('POST ${ApiConstants.getTherapistAppointmentsByStatus}');
+      log('GET ${ApiConstants.getupcomingappointmentsbytherapist}');
       log('Request Headers: ${json.encode({
             'Content-Type': 'application/json',
-          })}');
-
-      log('Request Body: ${jsonEncode({
-            'therapistID': therapistId,
-            'booking_status': status,
           })}');
 
       log('Response Status: ${response.statusCode}');
@@ -79,10 +76,10 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          final List<dynamic> jsonResponse = json.decode(response.body)['data'];
+        if (responseBody.containsKey('appointments')) {
+          final List<dynamic> jsonResponse = json.decode(response.body)['appointments'];
           return jsonResponse
-              .map((json) => AppointmentModel.fromJson(json))
+              .map((json) => AppointmentModel.fromSummaryJson(json))
               .toList();
         } else {
           throw ServerException(
@@ -107,22 +104,119 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
       );
     }
   }
-
   @override
-  Future<AppointmentDetailsModel> getAppointmentDetail(String token, String appointmentId) async {
+  Future<List<AppointmentModel>> getCompletedAppointments(String token, String therapistId) async {
     try {
-      final response = await client.post(
-        Uri.parse(ApiConstants.getAppointmentDetail),
+      final response = await client.get(
+        Uri.parse("${ApiConstants.getcompletedappointmentsbytherapist}/$therapistId"),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
-        body: jsonEncode({
-          'appointmentId': appointmentId,
-        }),
+
       );
 
-      log('GET ${ApiConstants.getAppointmentDetail}');
+      log('GET ${ApiConstants.getcompletedappointmentsbytherapist}');
+      log('Request Headers: ${json.encode({
+        'Content-Type': 'application/json',
+      })}');
+
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseBody = json.decode(response.body);
+        if (responseBody.containsKey('appointments')) {
+          final List<dynamic> jsonResponse = json.decode(response.body)['appointments'];
+          return jsonResponse
+              .map((json) => AppointmentModel.fromSummaryJson(json))
+              .toList();
+        } else {
+          throw ServerException(
+            message:
+            responseBody['message'] ?? 'Failed to fetch appointment list',
+            statusCode: response.statusCode,
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Failed to fetch appointment list',
+          statusCode: response.statusCode,
+        );
+      }
+    } on http.ClientException {
+      throw NetworkException(message: 'No internet connection', statusCode: 0);
+    } catch (e) {
+      log(e.toString());
+      throw ServerException(
+        message: 'Unexpected error occurred',
+        statusCode: 500,
+      );
+    }
+  }
+  @override
+  Future<List<AppointmentModel>> getCancelledAppointments(String token, String therapistId) async {
+    try {
+      final response = await client.get(
+        Uri.parse("${ApiConstants.getcompletedappointmentsbytherapist}/$therapistId"),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+
+      );
+
+      log('GET ${ApiConstants.getcompletedappointmentsbytherapist}');
+      log('Request Headers: ${json.encode({
+        'Content-Type': 'application/json',
+      })}');
+
+      log('Response Status: ${response.statusCode}');
+      log('Response Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> responseBody = json.decode(response.body);
+        if (responseBody.containsKey('appointments')) {
+          final List<dynamic> jsonResponse = json.decode(response.body)['appointments'];
+          return jsonResponse
+              .map((json) => AppointmentModel.fromSummaryJson(json))
+              .toList();
+        } else {
+          throw ServerException(
+            message:
+            responseBody['message'] ?? 'Failed to fetch appointment list',
+            statusCode: response.statusCode,
+          );
+        }
+      } else {
+        throw ServerException(
+          message: 'Failed to fetch appointment list',
+          statusCode: response.statusCode,
+        );
+      }
+    } on http.ClientException {
+      throw NetworkException(message: 'No internet connection', statusCode: 0);
+    } catch (e) {
+      log(e.toString());
+      throw ServerException(
+        message: 'Unexpected error occurred',
+        statusCode: 500,
+      );
+    }
+  }
+  @override
+  Future<AppointmentModel> getAppointmentDetail(String token, String appointmentId) async {
+    try {
+      final response = await client.get(
+        Uri.parse("${ApiConstants.getappointmentdetails}/$appointmentId"),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+
+      );
+
+      log('GET ${ApiConstants.getappointmentdetails}/$appointmentId');
       log('Request Headers: ${json.encode({
             'Content-Type': 'application/json',
           })}');
@@ -131,8 +225,8 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          return AppointmentDetailsModel.fromJson(responseBody['data']);
+        if (responseBody.containsKey('appointment')) {
+          return AppointmentModel.fromDetailJson(responseBody['appointment']);
         } else {
           throw ServerException(
             message: responseBody['message'] ?? 'Failed to appointment details',
@@ -156,18 +250,27 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
     }
   }
 
+
+
+
+
+
   @override
-  Future<List<ClientModel>> getClientList(String token) async {
+  Future<List<UserModel>> getClientList(String token,String therapistId) async {
     try {
-      final response = await client.get(
-        Uri.parse(ApiConstants.getAllUsersByTherapist),
+      final response = await client.post(
+        Uri.parse(ApiConstants.getClientByTherapist),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
+        body: jsonEncode({
+          'therapistId': therapistId,
+          'type': "presentClient",
+        }),
       );
 
-      log('GET ${ApiConstants.getAllUsersByTherapist}');
+      log('POST ${ApiConstants.getClientByTherapist}');
       log('Request Headers: ${json.encode({
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -179,21 +282,21 @@ class AppointmentRemoteDataSourceImpl implements AppointmentRemoteDataSource {
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> responseBody = json.decode(response.body);
-        if (responseBody.containsKey('data')) {
-          final List<dynamic> jsonResponse = json.decode(response.body)['data'];
+        if (responseBody.containsKey('clients')) {
+          final List<dynamic> jsonResponse = json.decode(response.body)['clients'];
           return jsonResponse
-              .map((json) => ClientModel.fromJson(json))
+              .map((json) => UserModel.fromJson(json))
               .toList();
         } else {
           throw ServerException(
             message:
-            responseBody['message'] ?? 'Failed to fetch appointment list',
+            responseBody['message'] ?? 'Failed to fetch client list',
             statusCode: response.statusCode,
           );
         }
       } else {
         throw ServerException(
-          message: 'Failed to fetch appointment list',
+          message: 'Failed to fetch client list',
           statusCode: response.statusCode,
         );
       }

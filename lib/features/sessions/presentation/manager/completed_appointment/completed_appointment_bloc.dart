@@ -12,7 +12,7 @@ part 'completed_appointment_state.dart';
 
 class CompletedAppointmentBloc
     extends Bloc<CompletedAppointmentEvent, CompletedAppointmentState> {
-  final GetAppointmentsUsecase getAppointmentsUsecase;
+  final GetCompletedAppointmentUsecase getAppointmentsUsecase;
 
   CompletedAppointmentBloc({required this.getAppointmentsUsecase})
       : super(CompletedAppointmentInitial()) {
@@ -24,8 +24,8 @@ class CompletedAppointmentBloc
   Future<void> _onGetCompletedAppointment(GetCompletedAppointmentEvent event,
       Emitter<CompletedAppointmentState> emit) async {
     emit(CompletedAppointmentLoading());
-    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentsParams(
-        token: event.token, therapistid: event.therapistId, status: 2));
+    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentParams(
+        token: event.token, therapistId: event.therapistId));
 
     failureOrSuccess.fold(
       (failure) => emit(CompletedAppointmentError(

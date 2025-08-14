@@ -1,17 +1,15 @@
 import 'package:dartz/dartz.dart';
 import 'package:therapist/core/error/app_failures.dart';
 import 'package:therapist/features/sessions/data/models/client_history_modle.dart';
-import 'package:therapist/features/sessions/domain/entities/appointment_detail_entity.dart';
 import 'package:therapist/features/sessions/domain/entities/appointment_entity.dart';
 import 'package:therapist/features/sessions/domain/entities/booking_history_entity.dart';
-import 'package:therapist/features/sessions/domain/entities/client_entity.dart';
 import 'package:therapist/features/sessions/domain/entities/refer_entity.dart';
 import 'package:therapist/features/sessions/domain/entities/session_notes_entity.dart';
 import 'package:therapist/features/sessions/domain/entities/user_entity.dart';
 
 import '../../../../core/error/app_exceptions.dart';
 import '../../domain/repositories/appointmet_repository.dart';
-import '../data_sources/appointment_remort_data_source.dart';
+import '../data_sources/appointment_remote_data_source.dart';
 
 class AppointmentRepositoryImpl implements AppointmentRepository {
   final AppointmentRemoteDataSource remoteDataSource;
@@ -19,43 +17,9 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
   AppointmentRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<AppointmentEntity>>> getAllAppointments(
-      String token, String therapistId, int status) async {
+  Future<Either<Failure, List<UserEntity>>> getClientLis(String token,String therapistId) async {
     try {
-      final therapist =
-          await remoteDataSource.getAllAppointments(token, therapistId, status);
-      return Right(therapist);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
-    } catch (e) {
-      return const Left(UnexpectedFailure(
-          message: 'Unexpected error occurred', statusCode: 500));
-    }
-  }
-
-  @override
-  Future<Either<Failure, AppointmentDetailsEntity>> getAppointmentDetail(
-      String token, String appointmentId) async {
-    try {
-      final therapist =
-          await remoteDataSource.getAppointmentDetail(token, appointmentId);
-      return Right(therapist);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
-    } on NetworkException catch (e) {
-      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
-    } catch (e) {
-      return const Left(UnexpectedFailure(
-          message: 'Unexpected error occurred', statusCode: 500));
-    }
-  }
-
-  @override
-  Future<Either<Failure, List<ClientEntity>>> getClientLis(String token) async {
-    try {
-      final clientList = await remoteDataSource.getClientList(token);
+      final clientList = await remoteDataSource.getClientList(token,therapistId);
       return Right(clientList);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
@@ -156,6 +120,74 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
       final user = await remoteDataSource.getSessionNotesByAppointment(
           token, appointmentId);
       return Right(user);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
+    } catch (e) {
+      return const Left(UnexpectedFailure(
+          message: 'Unexpected error occurred', statusCode: 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, AppointmentEntity>> getAppointmentDetail(
+      String token, String appointmentId) async {
+    try {
+      final data =
+          await remoteDataSource.getAppointmentDetail(token, appointmentId);
+      return Right(data);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
+    } catch (e) {
+      return const Left(UnexpectedFailure(
+          message: 'Unexpected error occurred', statusCode: 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AppointmentEntity>>> getCancelledAppointments(
+      String token, String therapistId) async {
+    try {
+      final data =
+          await remoteDataSource.getCancelledAppointments(token, therapistId);
+      return Right(data);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
+    } catch (e) {
+      return const Left(UnexpectedFailure(
+          message: 'Unexpected error occurred', statusCode: 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AppointmentEntity>>> getCompletedAppointments(
+      String token, String therapistId) async {
+    try {
+      final data =
+          await remoteDataSource.getCompletedAppointments(token, therapistId);
+      return Right(data);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(message: e.message, statusCode: e.statusCode));
+    } catch (e) {
+      return const Left(UnexpectedFailure(
+          message: 'Unexpected error occurred', statusCode: 500));
+    }
+  }
+
+  @override
+  Future<Either<Failure, List<AppointmentEntity>>> getUpcomingAppointments(
+      String token, String therapistId) async {
+    try {
+      final data =
+          await remoteDataSource.getUpcomingAppointments(token, therapistId);
+      return Right(data);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message, statusCode: e.statusCode));
     } on NetworkException catch (e) {

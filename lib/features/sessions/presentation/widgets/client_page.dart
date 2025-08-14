@@ -415,8 +415,8 @@ class _ClientPageState extends State<ClientPage> {
     token = cacheHelper.getAccessToken();
     therapistId = cacheHelper.getTherapistId();
 
-    context.read<ClientListBloc>().add(GetClientListEvent(token: token!));
-    context.read<ReferListBloc>().add(GetReferListEvent(token: token!));
+    context.read<ClientListBloc>().add(GetClientListEvent(token: token!,therapistId:therapistId!));
+    context.read<ReferListBloc>().add(GetReferListEvent(token: token!,therapistId:therapistId!));
 
     super.initState();
   }

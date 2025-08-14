@@ -22,8 +22,8 @@ class AppointmentTimeLineItem extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final bookingDate = appointment.bookingDate;
-    final startTime = convert12Hour(appointment.bookingSlots.first.scheduleFrom);
-    final endTime = convert12Hour(appointment.bookingSlots.last.scheduleTo);
+    final startTime = convert12Hour(appointment.bookingSlots.first.startTime);
+    final endTime = convert12Hour(appointment.bookingSlots.last.endTime);
     String appointmentDateStr = DateFormat('d-MM-yyyy').format(appointment.bookingDate);
 
     return Padding(

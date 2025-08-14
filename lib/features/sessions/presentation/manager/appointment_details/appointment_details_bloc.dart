@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 
 import 'package:equatable/equatable.dart';
+import 'package:therapist/features/sessions/domain/entities/appointment_entity.dart';
 
 import '../../../../../core/utils/utils.dart';
-import '../../../domain/entities/appointment_detail_entity.dart';
 import '../../../domain/use_cases/get_appointment_details_usecase.dart';
 
 part 'appointment_details_event.dart';

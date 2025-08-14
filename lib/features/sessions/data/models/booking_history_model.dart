@@ -1,7 +1,7 @@
 
-import '../../domain/entities/appointment_detail_entity.dart';
+import '../../domain/entities/appointment_entity.dart';
 import '../../domain/entities/booking_history_entity.dart';
-import 'appointment_detail_model.dart';
+import 'appointment_model.dart';
 
 class BookingHistoryModel extends BookingHistoryEntity {
   BookingHistoryModel({

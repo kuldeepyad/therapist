@@ -11,7 +11,7 @@ part 'cancelled_appointment_state.dart';
 
 class CancelledAppointmentBloc
     extends Bloc<CancelledAppointmentEvent, CancelledAppointmentState> {
-  final GetAppointmentsUsecase getAppointmentsUsecase;
+  final GetCancelledAppointmentUsecase getAppointmentsUsecase;
 
   CancelledAppointmentBloc({required this.getAppointmentsUsecase})
       : super(CancelledAppointmentInitial()) {
@@ -23,8 +23,8 @@ class CancelledAppointmentBloc
   Future<void> _onGetCancelledAppointment(GetCancelledAppointmentEvent event,
       Emitter<CancelledAppointmentState> emit) async {
     emit(CancelledAppointmentLoading());
-    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentsParams(
-        token: event.token, therapistid: event.therapistId, status: 5));
+    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentParams(
+        token: event.token, therapistId: event.therapistId));
 
     failureOrSuccess.fold(
       (failure) => emit(CancelledAppointmentError(

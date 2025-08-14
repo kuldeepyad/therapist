@@ -4,12 +4,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:therapist/core/extentions/context_extensions.dart';
 import 'package:therapist/core/extentions/text_style_extentions.dart';
+import 'package:therapist/features/sessions/domain/entities/user_entity.dart';
 
 import '../../../../core/constants/media_constants.dart';
 import '../../../../core/constants/texts_constants.dart';
 import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/app_text_styles.dart';
-import '../../domain/entities/client_entity.dart';
 import '../pages/session_client_detail.dart';
 
 class ClientListItem extends StatelessWidget {
@@ -18,7 +18,7 @@ class ClientListItem extends StatelessWidget {
     required this.client,
   });
 
-  final ClientEntity client;
+  final UserEntity client;
 
   @override
   Widget build(BuildContext context) {

@@ -1,19 +1,19 @@
 
 import 'package:dartz/dartz.dart';
+import 'package:therapist/features/sessions/domain/entities/appointment_entity.dart';
 
 import '../../../../core/common/usecases/usecase.dart';
 import '../../../../core/error/app_failures.dart';
-import '../entities/appointment_detail_entity.dart';
 import '../repositories/appointmet_repository.dart';
 
 class GetAppointmentDetailsUsecase
-    implements UseCase<AppointmentDetailsEntity, AppointmentDetailsParams> {
+    implements UseCase<AppointmentEntity, AppointmentDetailsParams> {
   final AppointmentRepository repository;
 
   GetAppointmentDetailsUsecase({required this.repository});
 
   @override
-  Future<Either<Failure, AppointmentDetailsEntity>> call(AppointmentDetailsParams params) async {
+  Future<Either<Failure, AppointmentEntity>> call(AppointmentDetailsParams params) async {
     return await repository.getAppointmentDetail(
         params.token, params.appointmentId);
   }

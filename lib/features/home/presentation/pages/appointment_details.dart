@@ -567,6 +567,7 @@ import '../../../../core/styles/app_colors.dart';
 import '../../../../core/styles/app_text_styles.dart';
 import '../../../../core/utils/global_time_stream.dart';
 import '../../../../core/utils/utils.dart';
+import '../../../sessions/domain/entities/appointment_entity.dart';
 import '../../../sessions/presentation/manager/appointment_details/appointment_details_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../sessions/presentation/manager/session_notes/session_notes_bloc.dart';
@@ -719,22 +720,16 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
             return const Center(child: CircularProgressIndicator());
           } else if (state is AppointmentDetailsSuccess) {
             final appointmentDetails = state.appointmentDetails;
-            final bookingDate = appointmentDetails.appointmentDetails.bookingDate;
-            final startTime = parseTime(appointmentDetails.appointmentDetails.bookingSlots.first.scheduleFrom, bookingDate);
-            final endTime = parseTime(appointmentDetails.appointmentDetails.bookingSlots.last.scheduleTo, bookingDate);
+            final bookingDate = appointmentDetails.bookingDate;
+            final startTime = parseTime(appointmentDetails.bookingSlots.first.startTime, bookingDate);
+            final endTime = parseTime(appointmentDetails.bookingSlots.last.endTime, bookingDate);
             final enableTime = startTime.subtract(const Duration(minutes: 15));
-            String appointmentDateStr = DateFormat('MMMM d, yyyy').format(appointmentDetails.appointmentDetails.bookingDate);
-            String startTimeStr = convert12Hour(appointmentDetails.appointmentDetails.bookingSlots.first.scheduleFrom);
-            String endTimeStr = convert12Hour(appointmentDetails.appointmentDetails.bookingSlots.last.scheduleTo);
-            String paymentStatus = appointmentDetails.appointmentDetails.paymentStatus == 1 ? "Paid" : "Un-Paid";
-            String bookingStatus = "";
-            if (appointmentDetails.appointmentDetails.bookingStatus == 1) {
-              bookingStatus = "Upcoming";
-            } else if (appointmentDetails.appointmentDetails.bookingStatus == 2) {
-              bookingStatus = "Completed";
-            } else {
-              bookingStatus = "Cancelled";
-            }
+            String appointmentDateStr = DateFormat('MMMM d, yyyy').format(appointmentDetails.bookingDate);
+            String startTimeStr = convert12Hour(appointmentDetails.bookingSlots.first.startTime);
+            String endTimeStr = convert12Hour(appointmentDetails.bookingSlots.last.endTime);
+            String paymentStatus = appointmentDetails.paymentStatus.toString();
+            String bookingStatus = appointmentDetails.bookingStatus.toString();
+
 
             return SingleChildScrollView(
               child: Padding(
@@ -750,7 +745,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                           style: AppTextStyles.nunito14w800.black10,
                         ),
                         Text(
-                          appointmentDetails.appointmentDetails.appointmentNo,
+                          appointmentDetails.appointmentNo,
                           style: AppTextStyles.nunito14w800.black10,
                         ),
                       ],
@@ -775,7 +770,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    appointmentDetails.userDetails.name
+                                    appointmentDetails.user.name
                                         .substring(0, 1),
                                     style: AppTextStyles.nunito36w600.white10,
                                   ),
@@ -786,12 +781,12 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    appointmentDetails.userDetails.name,
+                                    appointmentDetails.user.name,
                                     style: AppTextStyles.nunito16w800.black10,
                                   ),
                                   SizedBox(height: 5.h),
                                   Text(
-                                    "${AppTexts.clientId} ${appointmentDetails.userDetails.id}",
+                                    "${AppTexts.clientId} ${appointmentDetails.user.clientNo}",
                                     style: AppTextStyles.nunito12w400.white10,
                                   ),
                                 ],
@@ -835,7 +830,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                         children: [
                           Text(AppTexts.duration, style: AppTextStyles.nunito12w600.white10),
                           const Spacer(),
-                          Text("${appointmentDetails.appointmentDetails.bookingDuration} Min", style: AppTextStyles.nunito12w600.white10),
+                          Text("${appointmentDetails.bookingDuration} Min", style: AppTextStyles.nunito12w600.white10),
                         ],
                       ),
                     ),
@@ -845,7 +840,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                         children: [
                           Text(AppTexts.type, style: AppTextStyles.nunito12w600.white10),
                           const Spacer(),
-                          Text(appointmentDetails.appointmentDetails.type, style: AppTextStyles.nunito12w600.white10),
+                          Text("${appointmentDetails.sessionType}", style: AppTextStyles.nunito12w600.white10),
                         ],
                       ),
                     ),
@@ -871,7 +866,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                         children: [
                           Text(AppTexts.sessionx1, style: AppTextStyles.nunito12w600.white10),
                           const Spacer(),
-                          Text("\u20B9 ${appointmentDetails.appointmentDetails.amount}/-", style: AppTextStyles.nunito12w600.white10),
+                          Text("\u20B9 ${appointmentDetails.amount}/-", style: AppTextStyles.nunito12w600.white10),
                         ],
                       ),
                     ),
@@ -966,8 +961,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                               now.isAfter(enableTime) &&
                               now.isBefore(endTime);
 
-                          return appointmentDetails
-                              .appointmentDetails.bookingStatus == 1
+                          return appointmentDetails.bookingStatus == BookingStatus.pending
                               ? Row(
                             children: [
                               Expanded(
@@ -979,7 +973,7 @@ class _AppointmentDetailsViewState extends State<AppointmentDetailsView> {
                                     padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 8.h),
                                   ),
                                   onPressed: () async {
-                                    final meetLink = appointmentDetails.appointmentDetails.meetLink;
+                                    final meetLink = appointmentDetails.meetLink;
                                     if (meetLink.isEmpty) {
                                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Meeting link is not available.')));
                                       return;

@@ -1,159 +1,180 @@
+// IMPORTANT: Make sure to import your entity file.
 import '../../domain/entities/user_entity.dart';
 
-class UserModel extends UserEntity {
-  UserModel(
-      {required super.id,
-      required super.name,
-      required super.email,
-      required super.phone,
-      required super.role,
-      super.userType,
-      super.concerns,
-      super.subConcerns,
-      required super.refreshToken,
-      required super.accessToken,
-      required super.walletAmount,
-      required super.createdAt,
-      super.profileDetails});
+// --- Sub-Models for Nested Objects ---
 
-  // factory UserModel.fromJson(Map<String, dynamic> json) {
-  //   return UserModel(
-  //     id: json['user']['_id'] ?? "",
-  //     name: json['user']['name'] ?? "",
-  //     email: json['user']['email'] ?? "",
-  //     phone: json['user']['phone_number'] ?? "",
-  //     role: json['user']['role'] ?? "",
-  //     userType: json['user']['userType'] != null && json['user']['userType']!="" ? UserTypeModel.fromJson(json['user']['userType']) : null,
-  //     concerns: json['user']['concerns'] != null  && (json['user']['concerns'] as List).isNotEmpty
-  //         ? (json['user']['concerns'] as List)
-  //             .map((e) => ConcernModel.fromJson(e as Map<String, dynamic>))
-  //             .toList()
-  //         : null,
-  //     subConcerns: json['user']['subConcerns'] != null && (json['user']['concerns'] as List).isNotEmpty
-  //         ? (json['user']['subConcerns'] as List)
-  //             .map((e) => SubConcernModel.fromJson(e as Map<String, dynamic>))
-  //             .toList()
-  //         : null,
-  //     refreshToken: json['refreshToken'] ?? "",
-  //     accessToken: json['token'] ?? "",
-  //   );
-  // }
+class UserProfileDetailsModel extends UserProfileDetailsEntity {
+  const UserProfileDetailsModel({
+    required super.gender,
+    super.dob,
+    required super.address,
+    required super.city,
+    required super.state,
+    super.pinCode,
+  });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    return UserModel(
-      id: json['_id'] ?? "",
-      name: json['name'] ?? "",
-      email: json['email'] ?? "",
-      phone: json['phone_number'] ?? "",
-      role: json['role'] ?? "",
-      // walletAmount: json['wallet_amount'] ?? 0,
-      walletAmount: (json['wallet_amount'] as num?)?.toDouble() ?? 0.0,
-
-      // userType: json['userType'] != null && json['userType'] != ""
-      //     ? UserTypeModel.fromJson(json['userType'])
-      //     : null,
-      // concerns:
-      //     json['concerns'] != null && (json['concerns'] as List).isNotEmpty
-      //         ? (json['concerns'] as List)
-      //             .map((e) => ConcernModel.fromJson(e as Map<String, dynamic>))
-      //             .toList()
-      //         : null,
-      // subConcerns: json['subConcerns'] != null &&
-      //         (json['subConcerns'] as List).isNotEmpty
-      //     ? (json['subConcerns'] as List)
-      //         .map((e) => SubConcernModel.fromJson(e as Map<String, dynamic>))
-      //         .toList()
-      //     : null,
-      refreshToken: json['refreshToken'] ?? "",
-      accessToken: json['token'] ?? "",
-      createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'])
-          : DateTime.now(),
-
-      profileDetails:
-          json['profile_details'] != null && json['profile_details'] != ""
-              ? ClientProfileDetailsModel.fromJson(json['profile_details'])
-              : null,
-    );
-  }
-
-  factory UserModel.fromEntity(UserEntity entity) {
-    return UserModel(
-      id: entity.id,
-      name: entity.name,
-      email: entity.email,
-      phone: entity.phone,
-      role: entity.role,
-      userType: entity.userType,
-      concerns: entity.concerns,
-      subConcerns: entity.subConcerns,
-      refreshToken: entity.refreshToken,
-      accessToken: entity.accessToken,
-      walletAmount: entity.walletAmount,
-      createdAt: entity.createdAt,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      '_id': id,
-      'name': name,
-      'email': email,
-      'phone_number': phone,
-      'role': role,
-      'userType': userType,
-      'wallet_amount': walletAmount,
-      // 'concerns': concerns?.map((c) {
-      //   if (c is ConcernModel) {
-      //     return c.toJson();
-      //   } else {
-      //     return ConcernModel.fromEntity(c).toJson();
-      //   }
-      // }).toList(),
-      // 'subConcerns': subConcerns?.map((sc) {
-      //   if (sc is SubConcernModel) {
-      //     return sc.toJson();
-      //   } else {
-      //     return SubConcernModel.fromEntity(sc).toJson();
-      //   }
-      // }).toList(),
-      'refreshToken': refreshToken,
-      'token': accessToken,
-    };
-  }
-}
-
-class ClientProfileDetailsModel extends ProfileDetailsEntity {
-  ClientProfileDetailsModel(
-      {required super.gender,
-      required super.age,
-      required super.address,
-      required super.city,
-      required super.state,
-      required super.dob});
-
-  factory ClientProfileDetailsModel.fromJson(Map<String, dynamic> json) {
-    return ClientProfileDetailsModel(
-      gender: json['gender'] ?? "",
-      age: json['age'] ?? "0",
-      address: json['address'] ?? "",
-      city: json['city'] ?? "",
-      state: json['state'] ?? "",
-      dob: json['dob'] != null
-          ? DateTime.parse(json['dob'])
-          : DateTime.now(),
-
+  factory UserProfileDetailsModel.fromJson(Map<String, dynamic> json) {
+    return UserProfileDetailsModel(
+      gender: json['gender'] as String? ?? '',
+      dob: DateTime.tryParse(json['dob'] as String? ?? ''),
+      address: json['address'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      state: json['state'] as String? ?? '',
+      pinCode: json['pinCode'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'gender': gender,
-      'age': age,
+      'dob': dob?.toIso8601String(),
       'address': address,
       'city': city,
       'state': state,
-      'dob': dob,
+      'pinCode': pinCode,
+    };
+  }
+}
+
+class CurrentTherapistModel extends CurrentTherapistEntity {
+  const CurrentTherapistModel({
+    required super.therapistId,
+    required super.status,
+    super.updatedAt,
+    required super.discount,
+  });
+
+  factory CurrentTherapistModel.fromJson(Map<String, dynamic> json) {
+    return CurrentTherapistModel(
+      therapistId: json['therapist_id'] as String? ?? '',
+      status: json['status'] as String? ?? '',
+      updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+      discount: (json['discount'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'therapist_id': therapistId,
+      'status': status,
+      'updated_at': updatedAt?.toIso8601String(),
+      'discount': discount,
+    };
+  }
+}
+
+class SelfDeclarationModel extends SelfDeclarationEntity {
+  const SelfDeclarationModel({required super.selfDeclare});
+
+  factory SelfDeclarationModel.fromJson(Map<String, dynamic> json) {
+    return SelfDeclarationModel(
+      selfDeclare: json['self_declare'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'self_declare': selfDeclare,
+    };
+  }
+}
+
+// --- Main User Model ---
+
+class UserModel extends UserEntity {
+  const UserModel({
+    required super.id,
+    super.clientNo,
+    required super.name,
+    super.email,
+    super.phoneNumber,
+    super.profileImage,
+    required super.isActive,
+    required super.isFirstTimeUser,
+    required super.walletAmount,
+    super.status,
+    required super.online,
+    super.lastSeen,
+    super.userType,
+    super.idCard,
+    super.sessionCount,
+    super.discount,
+    required super.profileDetails,
+    super.currentTherapist,
+    required super.selfDeclaration,
+    required super.concerns,
+    required super.subConcerns,
+    required super.previousTherapists,
+    required super.createdAt,
+  });
+
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    return UserModel(
+      id: json['_id'] as String? ?? '',
+      clientNo: json['client_no'] as String?,
+      name: json['name'] as String? ?? '',
+      email: json['email'] as String?,
+      phoneNumber: json['phone_number'] as String?,
+      profileImage: json['profile_image'] as String?,
+      isActive: json['isActive'] as bool? ?? false,
+      isFirstTimeUser: json['isFirstTimeUser'] as bool? ?? false,
+      walletAmount: (json['wallet_amount'] as num?)?.toDouble() ?? 0.0,
+      status: json['status'] == null
+          ? null
+          : UserStatus.fromString(json['status'] as String?),
+      online: json['online'] as bool? ?? false,
+      lastSeen: DateTime.tryParse(json['lastSeen'] as String? ?? ''),
+      userType: json['userType'] as String?,
+      idCard: json['id_card'] as String?,
+      sessionCount: json['sessionCount'] as int?,
+      discount: (json['discount'] as num?)?.toDouble(),
+      profileDetails: UserProfileDetailsModel.fromJson(
+          json['profile_details'] as Map<String, dynamic>? ?? {}),
+      currentTherapist: json['current_therapist'] == null
+          ? null
+          : CurrentTherapistModel.fromJson(
+              json['current_therapist'] as Map<String, dynamic>),
+      selfDeclaration: SelfDeclarationModel.fromJson(
+          json['selfDeclaration'] as Map<String, dynamic>? ?? {}),
+      concerns: List<String>.from(json['concerns'] as List? ?? []),
+      subConcerns: List<String>.from(json['subConcerns'] as List? ?? []),
+      previousTherapists: (json['previous_therapists'] as List<dynamic>? ?? [])
+          .map((item) =>
+              CurrentTherapistModel.fromJson(item as Map<String, dynamic>))
+          .toList(),
+      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ??
+          DateTime.now(),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      '_id': id,
+      'client_no': clientNo,
+      'name': name,
+      'email': email,
+      'phone_number': phoneNumber,
+      'profile_image': profileImage,
+      'isActive': isActive,
+      'isFirstTimeUser': isFirstTimeUser,
+      'wallet_amount': walletAmount,
+      'status': status?.name,
+      'online': online,
+      'lastSeen': lastSeen?.toIso8601String(),
+      'userType': userType,
+      'id_card': idCard,
+      'sessionCount': sessionCount,
+      'discount': discount,
+      'profile_details': (profileDetails as UserProfileDetailsModel).toJson(),
+      'current_therapist':
+          (currentTherapist as CurrentTherapistModel?)?.toJson(),
+      'selfDeclaration': (selfDeclaration as SelfDeclarationModel).toJson(),
+      'concerns': concerns,
+      'subConcerns': subConcerns,
+      'previous_therapists': previousTherapists
+          .map((e) => (e as CurrentTherapistModel).toJson())
+          .toList(),
+      'createdAt': createdAt?.toIso8601String(),
     };
   }
 }

@@ -15,7 +15,7 @@ import 'package:therapist/features/sessions/presentation/manager/refer_list/refe
 import 'package:therapist/features/sessions/presentation/manager/session_notes/session_notes_bloc.dart';
 import 'package:therapist/features/sessions/presentation/manager/upcoming_appointment/upcoming_appointment_bloc.dart';
 
-import 'data/data_sources/appointment_remort_data_source.dart';
+import 'data/data_sources/appointment_remote_data_source.dart';
 import 'data/repositories/appointment_repository_impl.dart';
 import 'domain/repositories/appointmet_repository.dart';
 import 'domain/use_cases/get_appointment_details_usecase.dart';
@@ -30,8 +30,16 @@ void initAppointment() {
   // sl.registerLazySingleton<BookAppointmentUsecase>(
   //     () => BookAppointmentUsecase(repository: sl.call()));
 
-  sl.registerLazySingleton<GetAppointmentsUsecase>(
-      () => GetAppointmentsUsecase(repository: sl.call()));
+
+
+  sl.registerLazySingleton<GetUpcomingAppointmentUsecase>(
+          () => GetUpcomingAppointmentUsecase(repository: sl.call()));
+
+  sl.registerLazySingleton<GetCompletedAppointmentUsecase>(
+          () => GetCompletedAppointmentUsecase(repository: sl.call()));
+
+  sl.registerLazySingleton<GetCancelledAppointmentUsecase>(
+          () => GetCancelledAppointmentUsecase(repository: sl.call()));
 
   sl.registerLazySingleton<GetAppointmentDetailsUsecase>(
       () => GetAppointmentDetailsUsecase(repository: sl.call()));

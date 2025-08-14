@@ -19,7 +19,7 @@ class ClientListBloc extends Bloc<ClientListEvent, ClientListState> {
   Future<void> _onGetClientList(GetClientListEvent event,
       Emitter<ClientListState> emit) async {
     emit(ClientListLoading());
-    final failureOrSuccess = await getClientUsecase(event.token);
+    final failureOrSuccess = await getClientUsecase(GetClientParams(token: event.token, therapistId: event.therapistId));
 
     failureOrSuccess.fold(
           (failure) => emit(ClientListError(

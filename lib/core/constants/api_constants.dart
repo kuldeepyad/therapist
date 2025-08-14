@@ -9,7 +9,7 @@ abstract class ApiConstants {
 
 
   ///Auth
-  static const refreshToken = '$_baseUrl/auth/refreshToken';
+  static const refreshToken = '$_baseUrl/api/auth/refreshToken';
   static const therapistLogin = '$_baseUrl/api/auth/therapistlogin';
   static const therapistValidate = '$_baseUrl/api/auth/therapitvalidate';
 
@@ -23,7 +23,7 @@ abstract class ApiConstants {
   static const getAllStates = '$_baseUrl/api/apihandler/india/state';
 
   ///Profile
-  static const editTherapistProfile = '$_baseUrl//api/therapist/editprofile';
+  static const editTherapistProfile = '$_baseUrl/api/therapist/editprofile';
   static const getTherapistDetail = '$_baseUrl/api/therapist/therapistdetails';
   static const getALLTherapist = '$_baseUrl/api/therapist/alltherapists';
 
@@ -40,8 +40,12 @@ abstract class ApiConstants {
 
 
   ///Appointments
-  static const getTherapistAppointmentsByStatus = '$_baseUrl/getTherapistAppointmentsByStatus';
-  static const getAppointmentDetail = '$_baseUrl/getAppointmentDetail';
+  static const getupcomingappointmentsbytherapist = '$_baseUrl/api/appointment/getupcomingappointmentsbytherapist';
+  static const getcompletedappointmentsbytherapist = '$_baseUrl/api/appointment/getcompletedappointmentsbytherapist';
+  static const getcancelledappointmentsbytherapist = '$_baseUrl/api/appointment/getcancelledappointmentsbytherapist';
+
+
+  static const getappointmentdetails = '$_baseUrl/api/appointment/getappointmentdetails';
 
   /// Therapist Slots.
   static const getTherapistSlots = '$_baseUrl/getTherapistSlots';
@@ -51,7 +55,7 @@ abstract class ApiConstants {
   static const getEarningsAndCounts = '$_baseUrl/getEarningsAndCounts';
 
   ///clients
-  static const getAllUsersByTherapist = '$_baseUrl/getAllUsersByTherapist';
+  static const getClientByTherapist = '$_baseUrl/api/therapist/get-client-by-therapist';
   static const getGivenSessionReferralList = '$_baseUrl/getGivenSessionReferralList';
   static const getClientBookingHistory = '$_baseUrl/getClientBookingHistory';
   static const getAllSessionNotesByUserId = '$_baseUrl/getAllSessionNotesByUserId';

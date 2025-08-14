@@ -12,7 +12,7 @@ class AppointmentDetailsInitial extends AppointmentDetailsState {}
 class AppointmentDetailsLoading extends AppointmentDetailsState {}
 
 class AppointmentDetailsSuccess extends AppointmentDetailsState {
-  final AppointmentDetailsEntity appointmentDetails;
+  final AppointmentEntity appointmentDetails;
 
   const AppointmentDetailsSuccess({required this.appointmentDetails});
 

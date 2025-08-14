@@ -508,7 +508,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   /// Determines the current tab and switch state, then dispatches a single event to fetch slots.
   void _fetchSlotsForCurrentTab() {
-    final sessionType = isOnline ? 'online' : 'inperson';
+    final sessionType = isOnline ? 'online' : 'in_person';
     final appointmentType = _getAppointmentTypeForIndex(_tabController.index);
 
     context.read<SlotsBloc>().add(FetchSlotsEvent(
@@ -521,7 +521,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   /// Dispatches an event to create a new slot.
   void _createSlot(DayOfWeek day, String startTime, String endTime) {
-    final sessionType = isOnline ? 'online' : 'inperson';
+    final sessionType = isOnline ? 'online' : 'in_person';
     final appointmentType = _getAppointmentTypeForIndex(_tabController.index);
 
     context.read<SlotsBloc>().add(CreateSlotEvent(
@@ -537,7 +537,7 @@ class _CalendarScreenState extends State<CalendarScreen>
 
   /// Dispatches an event to delete a slot.
   void _deleteSlot(SlotEntity slot) {
-    final sessionType = isOnline ? 'online' : 'inperson';
+    final sessionType = isOnline ? 'online' : 'in_person';
     final appointmentType = _getAppointmentTypeForIndex(_tabController.index);
 
     context.read<SlotsBloc>().add(DeleteSlotEvent(

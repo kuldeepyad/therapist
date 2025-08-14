@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
 
-import '../../../domain/entities/client_entity.dart';
+import '../../../domain/entities/user_entity.dart';
 
 sealed class ClientListState extends Equatable {
   const ClientListState();
@@ -13,7 +13,7 @@ class ClientListInitial extends ClientListState {}
 class ClientListLoading extends ClientListState {}
 
 class ClientListSuccess extends ClientListState {
-  final List<ClientEntity> clientList;
+  final List<UserEntity> clientList;
 
   const ClientListSuccess({required this.clientList});
 

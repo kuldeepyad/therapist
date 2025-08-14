@@ -10,7 +10,7 @@ part 'upcoming_appointment_state.dart';
 
 class UpcomingAppointmentBloc
     extends Bloc<UpcomingAppointmentEvent, UpcomingAppointmentState> {
-  final GetAppointmentsUsecase getAppointmentsUsecase;
+  final GetUpcomingAppointmentUsecase getAppointmentsUsecase;
 
   UpcomingAppointmentBloc({required this.getAppointmentsUsecase})
       : super(UpcomingAppointmentInitial()) {
@@ -22,8 +22,8 @@ class UpcomingAppointmentBloc
   Future<void> _onGetUpcomingAppointment(GetUpcomingAppointmentEvent event,
       Emitter<UpcomingAppointmentState> emit) async {
     emit(UpcomingAppointmentLoading());
-    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentsParams(
-        token: event.token, therapistid: event.therapistId, status: 1));
+    final failureOrSuccess = await getAppointmentsUsecase(GetAppointmentParams(
+        token: event.token, therapistId: event.therapistId));
 
     failureOrSuccess.fold(
       (failure) => emit(UpcomingAppointmentError(

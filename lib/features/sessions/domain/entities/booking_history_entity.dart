@@ -1,4 +1,5 @@
-import 'appointment_detail_entity.dart';
+
+import 'appointment_entity.dart';
 
 class BookingHistoryEntity {
   final String appointmentId;

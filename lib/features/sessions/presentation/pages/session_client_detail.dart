@@ -1204,7 +1204,7 @@ class _SessionClientDetailState extends State<SessionClientDetail> {
                           String joinAt = DateFormat('d-MM-yyyy')
                               .format(clientDetails.createdAt);
                           String dob = DateFormat('d-MM-yyyy')
-                              .format(clientDetails.profileDetails!.dob);
+                              .format(clientDetails.profileDetails.dob!);
                           return Column(
                             children: [
                               /// Client Name & Id.

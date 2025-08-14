@@ -25,16 +25,16 @@ class UpComingAppointmentItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final bookingDate = appointment.bookingDate;
     final startTime =
-        parseTime(appointment.bookingSlots.first.mSchdFrom, bookingDate);
+        parseTime(appointment.bookingSlots.first.startTime, bookingDate);
     final endTime =
-        parseTime(appointment.bookingSlots.last.mSchdTo, bookingDate);
+        parseTime(appointment.bookingSlots.last.endTime, bookingDate);
     final enableTime = startTime.subtract(const Duration(minutes: 15));
 
     String appointmentDateStr =
         DateFormat('MMMM d, yyyy').format(appointment.bookingDate);
     String startTimeStr =
-        convert12Hour(appointment.bookingSlots.first.mSchdFrom);
-    String endTimeStr = convert12Hour(appointment.bookingSlots.last.mSchdTo);
+        convert12Hour(appointment.bookingSlots.first.startTime);
+    String endTimeStr = convert12Hour(appointment.bookingSlots.last.endTime);
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 5.h),
@@ -78,7 +78,7 @@ class UpComingAppointmentItem extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          appointment.userDetails.name.substring(0, 1),
+                          appointment.user.name.substring(0, 1),
                           style: AppTextStyles.nunito24w600.white10,
                         ),
                       ),
@@ -90,11 +90,11 @@ class UpComingAppointmentItem extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          appointment.userDetails.name,
+                          appointment.user.name,
                           style: AppTextStyles.nunito14w800.black10,
                         ),
                         Text(
-                          "${AppTexts.clientId} ${appointment.userDetails.id}",
+                          "${AppTexts.clientId} ${appointment.user.clientNo}",
                           style: AppTextStyles.nunito12w600.white10,
                         ),
                       ],
@@ -138,7 +138,7 @@ class UpComingAppointmentItem extends StatelessWidget {
                       width: 10.w,
                     ),
                     Text(
-                      appointment.bookingType,
+                      "${appointment.appointmentType}",
                       style: AppTextStyles.nunito14w800.primary10,
                     ),
                     Spacer(),
@@ -177,8 +177,7 @@ class UpComingAppointmentItem extends StatelessWidget {
 
                               if(joinEnabled){
 
-                                final meetLink = appointment
-                                        .meetLink;
+                                final meetLink = appointment.meetLink;
 
                                 // --- START: ROBUST CHECKS ---
 
