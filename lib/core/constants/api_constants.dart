@@ -2,7 +2,7 @@ abstract class ApiConstants {
   const ApiConstants();
 
   ///DEVELOPMENT
-  static const _baseUrl = 'https://sagetherapistbackend.onrender.com';
+  static const _baseUrl = 'https://therapist.sageturtle.in';
 
   ///PRODUCTION
   // static const _baseUrl = 'https://therapist.sageturtle.in/api';
@@ -17,7 +17,7 @@ abstract class ApiConstants {
 
   ///Master
   static const getAllUserTypes = '$_baseUrl/getAllUserTypes';
-  static const getConcerns = '$_baseUrl//api/apihandler/concern';
+  static const getConcerns = '$_baseUrl/api/apihandler/concern';
   static const getExpertise = '$_baseUrl/api/apihandler/expertise';
   static const getSpecialization = '$_baseUrl/api/apihandler/specialization';
   static const getAllStates = '$_baseUrl/api/apihandler/india/state';
