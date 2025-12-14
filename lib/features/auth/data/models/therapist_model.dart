@@ -25,49 +25,57 @@ class ActionModel extends ActionEntity {
 
 class ProfileDetailsModel extends ProfileDetailsEntity {
   const ProfileDetailsModel({
-    required super.gender,
-    required super.dob,
-    required super.designation,
-    required super.experience,
-    required super.languages,
-    required super.address,
-    required super.city,
-    required super.state,
-    required super.biography,
-    required super.googleMeetLink,
+    super.gender,
+    super.dob,
+    required super.languages, // ✅ safe to require
+    super.address,
+    super.city,
+    super.state,
+    super.designation,
+    super.experience,
+    super.biography,
+    super.googleMeetLink,
   });
 
-  factory ProfileDetailsModel.fromJson(Map<String, dynamic> json) {
+  factory ProfileDetailsModel.fromJson(Map<String, dynamic>? json) {
+    if (json == null) {
+      return const ProfileDetailsModel(
+        languages: [],
+      );
+    }
+
     return ProfileDetailsModel(
-      gender: json['gender'] as String? ?? '',
-      dob: DateTime.tryParse(json['dob'] as String? ?? '') ?? DateTime.now(),
-      designation: json['designation'] as String? ?? '',
-      experience: DateTime.tryParse(json['experience'] as String? ?? '') ??
-          DateTime.now(),
-      languages: List<String>.from(json['languages'] as List? ?? []),
-      address: json['address'] as String? ?? '',
-      city: json['city'] as String? ?? '',
-      state: json['state'] as String? ?? '',
-      biography: json['biography'] as String? ?? '',
-      googleMeetLink: json['google_meet_link'] as String? ?? '',
+      gender: json['gender'] as String?,
+      dob: DateTime.tryParse(json['dob']?.toString() ?? ''),
+      languages:
+      (json['languages'] as List?)
+          ?.map((e) => e.toString())
+          .toList() ??
+          [],
+      address: json['address'] as String?,
+      city: json['city'] as String?,
+      state: json['state'] as String?,
+      designation: json['designation'] as String?,
+      experience: DateTime.tryParse(json['experience']?.toString() ?? ''),
+      biography: json['biography'] as String?,
+      googleMeetLink: json['google_meet_link'] as String?,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'gender': gender,
-      'dob': dob.toIso8601String(),
-      'designation': designation,
-      'experience': experience.toIso8601String(),
-      'languages': languages,
-      'address': address,
-      'city': city,
-      'state': state,
-      'biography': biography,
-      'google_meet_link': googleMeetLink,
-    };
-  }
+  Map<String, dynamic> toJson() => {
+    'gender': gender,
+    'dob': dob?.toIso8601String(),
+    'languages': languages,
+    'address': address,
+    'city': city,
+    'state': state,
+    'designation': designation,
+    'experience': experience?.toIso8601String(),
+    'biography': biography,
+    'google_meet_link': googleMeetLink,
+  };
 }
+
 
 class BankDetailsModel extends BankDetailsEntity {
   const BankDetailsModel({
@@ -195,6 +203,14 @@ class SessionTakenModel extends SessionTakenEntity {
 
 // --- Main Therapist Model ---
 class TherapistModel extends TherapistEntity {
+
+  static Map<String, bool> _parseAccessType(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      return data.map((k, v) => MapEntry(k, v == true));
+    }
+    return {};
+  }
+
   const TherapistModel({
     required super.id,
     required super.therapistNo,
@@ -202,24 +218,21 @@ class TherapistModel extends TherapistEntity {
     required super.email,
     required super.phoneNumber,
     required super.isActive,
-    required super.profileImage,
+    super.profileImage,
     required super.accessType,
-    required super.educationalQualification,
-    required super.organization,
     required super.online,
     required super.status,
     required super.totalEarning,
     required super.token,
     required super.refreshToken,
     required super.profileDetails,
-    required super.bankDetails,
+    super.bankDetails,
     required super.sessionPricing,
     required super.sessionTaken,
     required super.concerns,
     required super.expertise,
     required super.specialization,
-    // NEWLY ADDED
-    required super.action,
+    super.action,
     required super.commission,
     required super.paymentGatewayFee,
     required super.totalDue,
@@ -227,52 +240,55 @@ class TherapistModel extends TherapistEntity {
   });
 
   factory TherapistModel.fromJson(Map<String, dynamic> json) {
-    List<T> _parseList<T>(
-        String key, T Function(Map<String, dynamic>) fromJson) {
-      final list = json[key] as List<dynamic>? ?? [];
-      return list
-          .map((item) => fromJson(item as Map<String, dynamic>))
-          .toList();
-    }
-
     return TherapistModel(
-      id: json['_id'] as String? ?? '',
-      therapistNo: json['therapist_no'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      email: json['email'] as String? ?? '',
-      phoneNumber: json['phone_number'] as String? ?? '',
-      isActive: json['isActive'] as bool? ?? false,
-      profileImage: json['profile_image'] as String? ?? '',
-      accessType: List<String>.from(json['accesstype'] as List? ?? []),
-      educationalQualification:
-          json['educational_qualification'] as String? ?? '',
-      organization: json['organization'] as String? ?? '',
-      online: json['online'] as bool? ?? false,
-      status: TherapistStatus.fromString(json['status'] as String?),
-      totalEarning: (json['totalEarning'] as num?)?.toDouble() ?? 0.0,
-      token: json['token'] as String? ?? '',
-      refreshToken: json['refreshToken'] as String? ?? '',
-      profileDetails: ProfileDetailsModel.fromJson(
-          json['profile_details'] as Map<String, dynamic>? ?? {}),
-      bankDetails: BankDetailsModel.fromJson(
-          json['bank_details'] as Map<String, dynamic>? ?? {}),
-      sessionPricing: SessionPricingModel.fromJson(
-          json['sessionPricing'] as Map<String, dynamic>? ?? {}),
-      sessionTaken: SessionTakenModel.fromJson(
-          json['sessionTaken'] as Map<String, dynamic>? ?? {}),
-      concerns: _parseList('concerns', (item) => ConcernModel.fromJson(item)),
-      expertise:
-          _parseList('expertise', (item) => ExpertiseModel.fromJson(item)),
-      specialization: _parseList(
-          'specialization', (item) => SpecialityModel.fromJson(item)),
+      id: json['_id'] ?? '',
+      therapistNo: json['therapist_no'] ?? '',
+      name: json['name'] ?? '',
+      email: json['email'] ?? '',
+      phoneNumber: json['phone_number'] ?? '',
+      isActive: json['isActive'] ?? false,
+      profileImage: json['profile_image'],
+      accessType: _parseAccessType(json['accesstype']),
+      online: json['online'] == true,
+      status: TherapistStatus.fromString(json['status']),
+      totalEarning: (json['totalEarning'] as num?)?.toDouble() ?? 0,
+      token: json['token'] ?? '',
+      refreshToken: json['refreshToken'] ?? '',
 
-      // NEWLY ADDED PARSING LOGIC
-      action:
-          ActionModel.fromJson(json['action'] as Map<String, dynamic>? ?? {}),
-      commission: (json['commission'] as num?)?.toDouble() ?? 0.0,
-      paymentGatewayFee: (json['paymentGatewayFee'] as num?)?.toDouble() ?? 0.0,
-      totalDue: (json['totalDue'] as num?)?.toDouble() ?? 0.0,
-      totalPaid: (json['totalPaid'] as num?)?.toDouble() ?? 0.0,
+      profileDetails:
+      ProfileDetailsModel.fromJson(json['profile_details']),
+
+      bankDetails: json['bank_details'] != null
+          ? BankDetailsModel.fromJson(json['bank_details'])
+          : null,
+
+      sessionPricing:
+      SessionPricingModel.fromJson(json['sessionPricing']),
+
+      sessionTaken:
+      SessionTakenModel.fromJson(json['sessionTaken']),
+
+      concerns: (json['concerns'] as List? ?? [])
+          .map((e) => ConcernModel.fromJson(e))
+          .toList(),
+
+      expertise: (json['expertise'] as List? ?? [])
+          .map((e) => ExpertiseModel.fromJson(e))
+          .toList(),
+
+      specialization: (json['specialization'] as List? ?? [])
+          .map((e) => SpecialityModel.fromJson(e))
+          .toList(),
+
+      action: json['action'] != null
+          ? ActionModel.fromJson(json['action'])
+          : null,
+
+      commission: (json['commission'] as num?)?.toDouble() ?? 0,
+      paymentGatewayFee:
+      (json['paymentGatewayFee'] as num?)?.toDouble() ?? 0,
+      totalDue: (json['totalDue'] as num?)?.toDouble() ?? 0,
+      totalPaid: (json['totalPaid'] as num?)?.toDouble() ?? 0,
     );
   }
 
@@ -284,23 +300,20 @@ class TherapistModel extends TherapistEntity {
     String? phoneNumber,
     bool? isActive,
     String? profileImage,
-    List<String>? accessType,
-    String? educationalQualification,
-    String? organization,
+    Map<String, bool>? accessType,
     bool? online,
     TherapistStatus? status,
     double? totalEarning,
     String? token,
     String? refreshToken,
-    ProfileDetailsModel? profileDetails,
-    BankDetailsModel? bankDetails,
-    SessionPricingModel? sessionPricing,
-    SessionTakenModel? sessionTaken,
+    ProfileDetailsEntity? profileDetails,
+    BankDetailsEntity? bankDetails,
+    SessionPricingEntity? sessionPricing,
+    SessionTakenEntity? sessionTaken,
     List<ConcernModel>? concerns,
     List<ExpertiseModel>? expertise,
     List<SpecialityModel>? specialization,
-    // NEWLY ADDED
-    ActionModel? action,
+    ActionEntity? action,
     double? commission,
     double? paymentGatewayFee,
     double? totalDue,
@@ -315,9 +328,6 @@ class TherapistModel extends TherapistEntity {
       isActive: isActive ?? this.isActive,
       profileImage: profileImage ?? this.profileImage,
       accessType: accessType ?? this.accessType,
-      educationalQualification:
-          educationalQualification ?? this.educationalQualification,
-      organization: organization ?? this.organization,
       online: online ?? this.online,
       status: status ?? this.status,
       totalEarning: totalEarning ?? this.totalEarning,
@@ -330,10 +340,10 @@ class TherapistModel extends TherapistEntity {
       concerns: concerns ?? this.concerns,
       expertise: expertise ?? this.expertise,
       specialization: specialization ?? this.specialization,
-      // NEWLY ADDED
       action: action ?? this.action,
       commission: commission ?? this.commission,
-      paymentGatewayFee: paymentGatewayFee ?? this.paymentGatewayFee,
+      paymentGatewayFee:
+      paymentGatewayFee ?? this.paymentGatewayFee,
       totalDue: totalDue ?? this.totalDue,
       totalPaid: totalPaid ?? this.totalPaid,
     );
@@ -349,28 +359,45 @@ class TherapistModel extends TherapistEntity {
       'isActive': isActive,
       'profile_image': profileImage,
       'accesstype': accessType,
-      'educational_qualification': educationalQualification,
-      'organization': organization,
       'online': online,
       'status': status.name,
       'totalEarning': totalEarning,
       'token': token,
       'refreshToken': refreshToken,
-      'profile_details': (profileDetails as ProfileDetailsModel).toJson(),
-      'bank_details': (bankDetails as BankDetailsModel).toJson(),
-      'sessionPricing': (sessionPricing as SessionPricingModel).toJson(),
-      'sessionTaken': (sessionTaken as SessionTakenModel).toJson(),
-      'concerns': concerns.map((e) => (e as ConcernModel).toJson()).toList(),
+
+      'profile_details':
+      (profileDetails as ProfileDetailsModel).toJson(),
+
+      if (bankDetails != null)
+        'bank_details':
+        (bankDetails as BankDetailsModel).toJson(),
+
+      'sessionPricing':
+      (sessionPricing as SessionPricingModel).toJson(),
+
+      'sessionTaken':
+      (sessionTaken as SessionTakenModel).toJson(),
+
+      'concerns':
+      concerns.map((e) => (e as ConcernModel).toJson()).toList(),
+
       'expertise':
-          expertise.map((e) => (e as ExpertiseModel).toJson()).toList(),
+      expertise.map((e) => (e as ExpertiseModel).toJson()).toList(),
+
       'specialization':
-          specialization.map((e) => (e as SpecialityModel).toJson()).toList(),
-      // NEWLY ADDED
-      'action': (action as ActionModel).toJson(),
+      specialization
+          .map((e) => (e as SpecialityModel).toJson())
+          .toList(),
+
+      if (action != null)
+        'action': (action as ActionModel).toJson(),
+
       'commission': commission,
       'paymentGatewayFee': paymentGatewayFee,
       'totalDue': totalDue,
       'totalPaid': totalPaid,
     };
   }
+
 }
+

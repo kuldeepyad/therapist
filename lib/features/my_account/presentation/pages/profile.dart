@@ -122,11 +122,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           } else if (state is AccountSuccess) {
             final therapist = state.therapist;
 
-            bioController.text = therapist.profileDetails.biography;
-            addressController.text = therapist.profileDetails.address;
+            bioController.text = therapist.profileDetails.biography!;
+            addressController.text = therapist.profileDetails.address!;
             emailController.text = therapist.email;
             phoneController.text = therapist.phoneNumber;
-            experienceController.text = calculateExperience(therapist.profileDetails.experience);
+            experienceController.text = calculateExperience(therapist.profileDetails.experience!);
 
 
             selectedExpertiseIds.clear();
@@ -149,7 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               borderRadius: BorderRadius.circular(60.r),
                               child: CachedNetworkImage(
                                 imageUrl: AppMedia.profileUrl +
-                                    therapist.profileImage,
+                                    therapist.profileImage!,
                                 fit: BoxFit.cover,
                                 height: 120.h,
                                 width: 120.w,
@@ -261,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                       Text(
                                                         therapist
                                                             .profileDetails!
-                                                            .biography,
+                                                            .biography!,
                                                         style: AppTextStyles
                                                             .nunito12w400
                                                             .black10,
@@ -336,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                             child: Text(
                                                               therapist
                                                                   .profileDetails!
-                                                                  .address,
+                                                                  .address!,
                                                               style: AppTextStyles
                                                                   .nunito12w400
                                                                   .black10,

@@ -38,33 +38,46 @@ class ActionEntity extends Equatable {
 }
 
 class ProfileDetailsEntity extends Equatable {
-  final String gender;
-  final DateTime dob;
-  final String designation;
-  final DateTime experience;
+  final String? gender;
+  final DateTime? dob;
   final List<String> languages;
-  final String address;
-  final String city;
-  final String state;
-  final String biography;
-  final String googleMeetLink;
+  final String? address;
+  final String? city;
+  final String? state;
+
+  final String? designation;
+  final DateTime? experience;
+  final String? biography;
+  final String? googleMeetLink;
 
   const ProfileDetailsEntity({
-    required this.gender,
-    required this.dob,
-    required this.designation,
-    required this.experience,
+     this.gender,
+     this.dob,
     required this.languages,
-    required this.address,
-    required this.city,
-    required this.state,
-    required this.biography,
-    required this.googleMeetLink,
+     this.address,
+     this.city,
+     this.state,
+     this.designation,
+     this.experience,
+     this.biography,
+     this.googleMeetLink,
   });
 
   @override
-  List<Object?> get props => [gender, dob, designation, experience, languages, address, city, state, biography, googleMeetLink];
+  List<Object?> get props => [
+    gender,
+    dob,
+    languages,
+    address,
+    city,
+    state,
+    designation,
+    experience,
+    biography,
+    googleMeetLink,
+  ];
 }
+
 
 class BankDetailsEntity extends Equatable {
   final String accountHolderName;
@@ -149,31 +162,36 @@ class TherapistEntity extends Equatable {
   final String email;
   final String phoneNumber;
   final bool isActive;
-  final String profileImage;
-  final List<String> accessType;
-  final String educationalQualification;
-  final String organization;
+
+  // API DOES NOT ALWAYS SEND THIS
+  final String? profileImage;
+
+  /// FIXED: API sends OBJECT not List
+  final Map<String, bool> accessType;
+
   final bool online;
   final TherapistStatus status;
+
   final double totalEarning;
-  final String token;
-  final String refreshToken;
-
-  // Nested Details
-  final ProfileDetailsEntity profileDetails;
-  final BankDetailsEntity bankDetails;
-  final SessionPricingEntity sessionPricing;
-  final SessionTakenEntity sessionTaken;
-  final List<ConcernEntity> concerns;
-  final List<ExpertiseEntity> expertise;
-  final List<SpecialityEntity> specialization;
-
-  // NEWLY ADDED FIELDS
-  final ActionEntity action;
   final double commission;
   final double paymentGatewayFee;
   final double totalDue;
   final double totalPaid;
+
+  final String token;
+  final String refreshToken;
+
+  // Nested
+  final ProfileDetailsEntity profileDetails;
+  final BankDetailsEntity? bankDetails; // OPTIONAL
+  final SessionPricingEntity sessionPricing;
+  final SessionTakenEntity sessionTaken;
+
+  final List<ConcernEntity> concerns;
+  final List<ExpertiseEntity> expertise;
+  final List<SpecialityEntity> specialization;
+
+  final ActionEntity? action; // OPTIONAL
 
   const TherapistEntity({
     required this.id,
@@ -182,41 +200,50 @@ class TherapistEntity extends Equatable {
     required this.email,
     required this.phoneNumber,
     required this.isActive,
-    required this.profileImage,
+    this.profileImage,
     required this.accessType,
-    required this.educationalQualification,
-    required this.organization,
     required this.online,
     required this.status,
     required this.totalEarning,
+    required this.commission,
+    required this.paymentGatewayFee,
+    required this.totalDue,
+    required this.totalPaid,
     required this.token,
     required this.refreshToken,
     required this.profileDetails,
-    required this.bankDetails,
+    this.bankDetails,
     required this.sessionPricing,
     required this.sessionTaken,
     required this.concerns,
     required this.expertise,
     required this.specialization,
-    // NEWLY ADDED FIELDS
-    required this.action,
-    required this.commission,
-    required this.paymentGatewayFee,
-    required this.totalDue,
-    required this.totalPaid,
+    this.action,
   });
 
   @override
-  List<Object> get props => [
+  List<Object?> get props => [
     id,
+    therapistNo,
     name,
     email,
-    profileDetails,
-    bankDetails,
-    // NEWLY ADDED PROPS
-    action,
+    phoneNumber,
+    isActive,
+    profileImage,
+    accessType,
+    online,
+    status,
+    totalEarning,
     commission,
     totalDue,
     totalPaid,
+    profileDetails,
+    bankDetails,
+    sessionPricing,
+    sessionTaken,
+    concerns,
+    expertise,
+    specialization,
+    action,
   ];
 }
